@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Test mic</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Test mic">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+  :root{color-scheme:dark light}
+  body{margin:0;padding:calc(14px + env(safe-area-inset-top)) 16px 40px;font:16px/1.45 -apple-system,system-ui,sans-serif;background:#0f1115;color:#eef0f5}
+  @media (prefers-color-scheme:light){body{background:#f5f6fb;color:#1b1f2a}}
+  h1{font-size:22px;margin:0 0 4px} p{margin:6px 0;color:#98a2b3;font-size:14px}
+  .env{background:#1b1f2a22;border:1px solid #8883;border-radius:12px;padding:10px 12px;font-size:14px;margin:12px 0}
+  .env b{display:inline-block;min-width:150px;font-weight:600}
+  button{font:inherit;font-weight:600;border:0;border-radius:12px;padding:14px;width:100%;margin:6px 0;background:#4f46e5;color:#fff}
+  button.alt{background:#2a2f3a;color:inherit}
+  #word{font-size:34px;text-align:center;margin:14px 0;font-weight:700}
+  pre{white-space:pre-wrap;word-break:break-word;background:#0006;color:#d1d5db;border-radius:12px;padding:12px;font-size:12.5px;min-height:140px;max-height:46vh;overflow:auto}
+  .ok{color:#34d399}.bad{color:#fb7185}
+</style>
+</head>
+<body>
+<h1>Thử nhận dạng giọng nói</h1>
+<p>Trang thử kỹ thuật, không phải app. Chạy 2 lần: trong Safari, rồi sau khi "Thêm vào Màn hình chính" và mở bằng icon.</p>
+
+<div class="env" id="env"></div>
+
+<div id="word">tent</div>
+<button id="b1">1) Chỉ nhận dạng — bấm rồi nói "tent"</button>
+<button id="b2" class="alt">2) Nhận dạng + ghi âm cùng lúc</button>
+<button id="b3" class="alt">3) Giọng máy đọc "tent" rồi nhận dạng ngay</button>
+<button id="next" class="alt">Đổi từ khác (tend / grove / grow / probably)</button>
+
+<p>Log (bấm để chọn tất cả, rồi chụp màn hình hoặc sao chép gửi mình):</p>
+<pre id="log"></pre>
+<button id="copy" class="alt">Sao chép log</button>
+
+<script>
+const $ = s => document.querySelector(s);
+const logEl = $('#log');
+const t0 = performance.now();
+const log = (m, cls) => {
+  const line = `[${((performance.now() - t0) / 1000).toFixed(1)}s] ${m}\n`;
+  if (cls) { const s = document.createElement('span'); s.className = cls; s.textContent = line; logEl.append(s); }
+  else logEl.append(line);
+  logEl.scrollTop = logEl.scrollHeight;
+};
+
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const standalone = !!navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+const rows = [
+  ['Chế độ mở', standalone ? 'Màn hình chính (standalone)' : 'Trong trình duyệt'],
+  ['HTTPS', window.isSecureContext ? 'có' : 'KHÔNG'],
+  ['SpeechRecognition', SR ? 'có' : 'KHÔNG'],
+  ['MediaRecorder', window.MediaRecorder ? 'có' : 'KHÔNG'],
+  ['speechSynthesis', window.speechSynthesis ? 'có' : 'KHÔNG'],
+  ['Trình duyệt', navigator.userAgent.replace(/^Mozilla\/5\.0 /, '').slice(0, 90)],
+];
+$('#env').innerHTML = rows.map(([k, v]) => `<div><b>${k}</b><span class="${/KHÔNG/.test(v) ? 'bad' : ''}"></span></div>`).join('');
+[...$('#env').querySelectorAll('span')].forEach((s, i) => s.textContent = rows[i][1]);
+log('Môi trường: ' + rows.map(r => r.join('=')).join(' | '));
+
+const words = ['tent', 'tend', 'grove', 'grow', 'probably'];
+let wi = 0;
+$('#next').onclick = () => { wi = (wi + 1) % words.length; $('#word').textContent = words[wi]; };
+const target = () => words[wi];
+
+function recognize(label) {
+  return new Promise(resolve => {
+    if (!SR) { log(label + ': trình duyệt không có SpeechRecognition', 'bad'); return resolve(false); }
+    const r = new SR();
+    r.lang = 'en-US'; r.interimResults = true; r.maxAlternatives = 5; r.continuous = false;
+    let got = false;
+    for (const ev of ['start', 'audiostart', 'soundstart', 'speechstart', 'speechend', 'soundend', 'audioend', 'nomatch'])
+      r.addEventListener(ev, () => log(label + ' · ' + ev));
+    r.onresult = e => {
+      const res = e.results[e.results.length - 1];
+      const alts = [...res].map(a => `${a.transcript} (${(a.confidence * 100).toFixed(0)}%)`).join(' | ');
+      log(`${label} · ${res.isFinal ? 'KẾT QUẢ' : 'tạm'}: ${alts}`, res.isFinal ? 'ok' : '');
+      if (res.isFinal) got = true;
+    };
+    r.onerror = e => log(`${label} · LỖI: ${e.error}${e.message ? ' — ' + e.message : ''}`, 'bad');
+    r.onend = () => { log(label + ' · end' + (got ? '' : ' (không có kết quả cuối)'), got ? '' : 'bad'); resolve(got); };
+    try { r.start(); log(label + ' · gọi start() — hãy nói "' + target() + '"'); }
+    catch (e) { log(label + ' · start() ném lỗi: ' + e.message, 'bad'); resolve(false); }
+    setTimeout(() => { try { r.stop(); } catch (e) {} }, 7000);
+  });
+}
+
+$('#b1').onclick = () => recognize('T1');
+
+$('#b2').onclick = async () => {
+  if (!window.MediaRecorder) return log('T2: không có MediaRecorder', 'bad');
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); log('T2 · getUserMedia OK'); }
+  catch (e) { return log('T2 · getUserMedia lỗi: ' + e.name, 'bad'); }
+  const rec = new MediaRecorder(stream);
+  const chunks = [];
+  rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+  rec.onstop = () => { log(`T2 · ghi âm xong: ${chunks.reduce((n, c) => n + c.size, 0)} byte`, 'ok'); stream.getTracks().forEach(t => t.stop()); };
+  rec.start(); log('T2 · MediaRecorder bắt đầu');
+  const ok = await recognize('T2');
+  if (rec.state !== 'inactive') rec.stop();
+  log('T2 · tổng kết: ' + (ok ? 'nhận dạng chạy được cùng lúc ghi âm' : 'nhận dạng KHÔNG ra kết quả khi ghi âm cùng lúc'), ok ? 'ok' : 'bad');
+};
+
+$('#b3').onclick = () => {
+  if (!window.speechSynthesis) return log('T3: không có speechSynthesis', 'bad');
+  const u = new SpeechSynthesisUtterance(target()); u.lang = 'en-US';
+  u.onend = () => { log('T3 · đọc xong, bắt đầu nhận dạng'); recognize('T3'); };
+  u.onerror = e => log('T3 · lỗi đọc: ' + e.error, 'bad');
+  speechSynthesis.cancel(); speechSynthesis.speak(u); log('T3 · bắt đầu đọc mẫu');
+};
+
+$('#copy').onclick = async () => {
+  try { await navigator.clipboard.writeText(logEl.textContent); log('Đã sao chép log', 'ok'); }
+  catch (e) { const r = document.createRange(); r.selectNodeContents(logEl); getSelection().removeAllRanges(); getSelection().addRange(r); log('Không tự sao chép được — log đã được chọn, hãy bấm Sao chép của iOS', 'bad'); }
+};
+logEl.onclick = () => { const r = document.createRange(); r.selectNodeContents(logEl); getSelection().removeAllRanges(); getSelection().addRange(r); };
+</script>
+</body>
+</html>
