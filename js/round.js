@@ -53,7 +53,7 @@ function micButton() {
   const label = h('div', { class: 'mic-label' }, 'TAP TO SPEAK');
   const set = (state, text) => {
     btn.dataset.state = state;
-    label.textContent = text ?? ({ idle: 'TAP TO SPEAK', prompt: 'LISTEN…', starting: 'GET READY…', listening: 'SPEAK NOW', hearing: 'LISTENING…', scoring: 'SCORING…' }[state] || '');
+    label.textContent = text ?? ({ idle: 'TAP TO SPEAK', starting: 'GET READY…', listening: 'SPEAK NOW', hearing: 'LISTENING…', scoring: 'SCORING…' }[state] || '');
   };
   return { btn, label, set, el: h('div', { class: 'mic-wrap' }, btn, label) };
 }
@@ -118,8 +118,8 @@ async function wordItem(body, it, ctrl) {
 
   mic.btn.onclick = async () => {
     if (busy || finished) return;
-    busy = true; stopSpeak(); feed.textContent = ''; mic.set('prompt');
-    const res = await listen({ prompt: it.w, rate: 0.8, onState: s => mic.set(s) });
+    busy = true; stopSpeak(); feed.textContent = ''; mic.set('starting');
+    const res = await listen({ onState: s => mic.set(s) });
     if (ctrl.aborted || finished) return;
     mic.set('scoring');
     await sleep(250);
@@ -181,8 +181,8 @@ async function echoItem(body, it, ctrl) {
 
   mic.btn.onclick = async () => {
     if (busy || finished) return;
-    busy = true; stopSpeak(); feed.textContent = ''; mic.set('prompt');
-    const res = await listen({ prompt: it.en, rate: 0.85, maxMs: 16000, onState: s => mic.set(s) });
+    busy = true; stopSpeak(); feed.textContent = ''; mic.set('starting');
+    const res = await listen({ maxMs: 16000, onState: s => mic.set(s) });
     if (ctrl.aborted || finished) return;
     mic.set('scoring'); await sleep(250);
     if (res.status === 'ok') {

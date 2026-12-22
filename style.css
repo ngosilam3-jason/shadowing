@@ -96,7 +96,7 @@ h2{margin:0}
 .mic .ico{width:30px;height:30px}
 .mic:disabled{opacity:.35}
 .mic[data-state=listening],.mic[data-state=hearing]{background:#f43f5e;animation:ring 1.2s ease-out infinite}
-.mic[data-state=prompt],.mic[data-state=starting]{background:var(--surface2);color:var(--text)}
+.mic[data-state=starting]{background:var(--surface2);color:var(--text)}
 .mic[data-state=scoring]{background:var(--surface2);color:var(--muted);animation:none}
 .mic-label{font-size:11px;font-weight:700;letter-spacing:.1em;color:var(--accent);min-height:14px}
 @keyframes ring{0%{box-shadow:0 0 0 0 rgba(244,63,94,.55)}100%{box-shadow:0 0 0 22px rgba(244,63,94,0)}}
