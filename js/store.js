@@ -1,0 +1,32 @@
+// Tiến độ lưu trong localStorage của trình duyệt (không gửi đi đâu).
+const KEY = 'pronounce.v1';
+const blank = () => ({ sounds: {}, history: [], saved: [], rounds: 0 });
+let data = blank();
+try { data = { ...blank(), ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) { /* dữ liệu hỏng → bắt đầu lại */ }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { /* bỏ qua */ } };
+
+export const store = {
+  sounds: () => data.sounds,
+  history: () => data.history,
+  record(id, ok) {
+    const s = data.sounds[id] || (data.sounds[id] = { h: [] });
+    s.h.push(ok ? 1 : 0);
+    s.h = s.h.slice(-10);
+    save();
+  },
+  pushScore(score) {
+    if (score == null) return;
+    data.history.push({ t: Date.now(), s: score });
+    data.history = data.history.slice(-30);
+    data.rounds++;
+    save();
+  },
+  isSaved: en => data.saved.some(x => x.en === en),
+  toggleSaved(line) {
+    const i = data.saved.findIndex(x => x.en === line.en);
+    if (i >= 0) data.saved.splice(i, 1); else data.saved.push({ ...line, t: Date.now() });
+    save();
+    return i < 0;
+  },
+  reset() { data = blank(); save(); },
+};

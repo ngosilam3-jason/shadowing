@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shadowing</title>
+<meta name="theme-color" content="#4f46e5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Shadowing">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="icon" href="../icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <div id="banner" class="banner" hidden></div>
+
+  <!-- ========== TRANG CHỦ ========== -->
+  <section id="home">
+    <h1>Shadowing</h1>
+    <p class="muted">Nghe câu mẫu, nói theo, ghi âm rồi nghe so sánh.</p>
+    <div class="row two">
+      <button class="btn primary" id="goText" type="button">＋ Dán văn bản<small>giọng máy đọc mẫu</small></button>
+      <button class="btn" id="goAudio" type="button">＋ File audio<small>mp3, m4a, wav…</small></button>
+    </div>
+    <ul id="lessons" class="list"></ul>
+    <div id="empty" class="card empty" hidden>
+      <p><b>Chưa có bài nào.</b></p>
+      <p class="muted">Dán một đoạn tiếng Anh (mỗi dòng một câu), hoặc thêm file audio của bạn. Có thể thử nhanh bằng bài mẫu:</p>
+      <button class="btn" id="sample" type="button">Thử với bài mẫu</button>
+    </div>
+    <p class="muted foot">Mọi dữ liệu nằm trong máy của bạn, không gửi đi đâu.</p>
+  </section>
+
+  <!-- ========== THÊM BÀI ========== -->
+  <section id="add" hidden>
+    <div class="bar"><button class="back" id="addBack" type="button">‹ Quay lại</button><h2>Thêm bài</h2></div>
+    <div class="tabs">
+      <button class="tab on" id="tabText" type="button">Văn bản</button>
+      <button class="tab" id="tabAudio" type="button">File audio</button>
+    </div>
+
+    <form id="formText" class="card form">
+      <label>Tên bài<input id="tTitle" type="text" placeholder="VD: Hội thoại hằng ngày" autocomplete="off"></label>
+      <label>Nội dung tiếng Anh
+        <textarea id="tText" rows="8" placeholder="Mỗi dòng là một câu.&#10;Nếu dán một đoạn liền, app sẽ tự tách theo dấu . ! ?"></textarea>
+      </label>
+      <label>Giọng đọc mẫu<select id="tVoice"></select></label>
+      <button class="btn primary" type="submit">Lưu bài</button>
+    </form>
+
+    <form id="formAudio" class="card form" hidden>
+      <label>Tên bài<input id="aTitle" type="text" placeholder="VD: TED – Bài 1" autocomplete="off"></label>
+      <label>File audio<input id="aFile" type="file" accept="audio/*,.mp3,.m4a,.wav,.aac"></label>
+      <label>Phụ đề (tuỳ chọn, .srt hoặc .vtt)<input id="aSub" type="file" accept=".srt,.vtt,text/vtt,text/plain"></label>
+      <label class="check"><input id="aMerge" type="checkbox" checked> Gộp các dòng phụ đề thành câu hoàn chỉnh</label>
+      <label id="pauseBox">Khoảng lặng để tách câu: <b id="aPauseVal">0.45</b> giây
+        <input id="aPause" type="range" min="0.2" max="1.2" step="0.05" value="0.45">
+      </label>
+      <p id="aInfo" class="muted info"></p>
+      <button class="btn primary" type="submit">Lưu bài</button>
+      <p class="muted small">Không có phụ đề thì app tự cắt câu theo khoảng lặng (file tối đa khoảng 15 MB). Có phụ đề thì dùng file dài hơn cũng được.</p>
+    </form>
+  </section>
+
+  <!-- ========== LUYỆN TẬP ========== -->
+  <section id="practice" hidden>
+    <div class="bar">
+      <button class="back" id="pBack" type="button">‹ Bài học</button>
+      <h2 id="pTitle"></h2>
+      <span class="count" id="pCount"></span>
+    </div>
+
+    <div class="card stage">
+      <div id="sentence" class="sentence"></div>
+      <div id="status" class="status" aria-live="polite"></div>
+      <div class="meter"><i id="meterBar"></i></div>
+    </div>
+
+    <div class="row transport">
+      <button class="btn icon" id="prev" type="button" aria-label="Câu trước">⏮</button>
+      <button class="btn primary big" id="listen" type="button">▶ Nghe mẫu</button>
+      <button class="btn icon" id="next" type="button" aria-label="Câu sau">⏭</button>
+    </div>
+
+    <div class="row chips" id="speeds">
+      <button class="chip" data-speed="0.5" type="button">0.5×</button>
+      <button class="chip" data-speed="0.7" type="button">0.7×</button>
+      <button class="chip" data-speed="0.85" type="button">0.85×</button>
+      <button class="chip" data-speed="1" type="button">1×</button>
+      <button class="chip" data-speed="1.2" type="button">1.2×</button>
+    </div>
+    <div class="row chips">
+      <button class="chip" id="loop" type="button">🔁 Lặp lại</button>
+      <button class="chip" id="hide" type="button">🙈 Ẩn chữ</button>
+    </div>
+
+    <div class="row two">
+      <button class="btn rec" id="record" type="button">● Ghi âm</button>
+      <button class="btn" id="playTake" type="button" disabled>▶ Bản của bạn</button>
+    </div>
+    <div class="row two">
+      <button class="btn" id="compare" type="button" disabled>⇄ Nghe so sánh</button>
+      <button class="btn" id="shadow" type="button">🎧 Shadowing</button>
+    </div>
+    <p class="muted small hint">Shadowing: vừa phát câu mẫu vừa ghi âm giọng bạn nói đuổi theo. Nên đeo tai nghe để mic không thu lại tiếng loa.</p>
+
+    <ol id="sList" class="slist"></ol>
+
+    <details class="card opts">
+      <summary>Tuỳ chọn</summary>
+      <label class="check"><input id="optRelease" type="checkbox"> Tắt mic sau mỗi lần ghi (bật nếu âm lượng loa bị nhỏ đi sau khi ghi âm)</label>
+    </details>
+  </section>
+</div>
+<div id="toast" class="toast" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>
