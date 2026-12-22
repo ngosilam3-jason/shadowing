@@ -105,6 +105,7 @@ h2{margin:0}
 .blocks{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:340px}
 .blocks i{height:26px;border-radius:9px;background:#1d3a6b;animation:pulse 1.2s ease-in-out infinite}
 .sentence{font-size:clamp(26px,7.4vw,34px);font-weight:700;line-height:1.25;letter-spacing:-.01em}
+.sentence .w.focus{color:#c4b5fd}
 .sentence .w.hit{color:var(--green)}.sentence .w.miss{color:var(--red);text-decoration:underline;text-decoration-color:rgba(251,113,133,.5);text-underline-offset:5px}
 .echoscreen .vi{font-size:17px;max-width:360px}
 

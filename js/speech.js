@@ -14,6 +14,23 @@ export const dbg = m => {
 export const getLog = () => logBuf.join('\n');
 
 let cur = null;
+
+// Safari trên iPhone có thể giữ micro (chấm cam) sau khi nhận dạng xong. Vì vậy sau mỗi lần nghe:
+// gỡ hết sự kiện, gọi abort(), rồi đổi phiên âm thanh sang "playback" (chỉ phát). Trước khi nghe thì trả về "auto".
+let switchSession = true;
+function audioMode(type) {
+  if (!switchSession || !navigator.audioSession) return;
+  try { navigator.audioSession.type = type; } catch (e) { dbg('audioSession: ' + e.message); }
+}
+function releaseMic(r) {
+  r.onaudiostart = r.onspeechstart = r.onresult = r.onerror = r.onend = null;
+  try { r.abort(); } catch (e) { /* đã dừng */ }
+  audioMode('playback');
+}
+// Rời app hoặc khoá máy → ngắt micro ngay.
+document.addEventListener('visibilitychange', () => { if (document.hidden) cancelListen(); });
+window.addEventListener('pagehide', () => cancelListen());
+
 export function cancelListen() {
   if (cur) { cur._cancelled = true; try { cur.abort(); } catch (e) { /* bỏ qua */ } }
 }
@@ -30,6 +47,7 @@ export function listen({ maxMs = 7000, onState = () => {} } = {}) {
     const finish = (status, error) => {
       if (done) return; done = true; clearTimeout(timer);
       if (cur === r) cur = null;
+      releaseMic(r);
       dbg(`ASR ${status}${error ? ' (' + error + ')' : ''}: ` + alts.map(a => `${a.text} ${Math.round((a.conf || 0) * 100)}%`).join(' | '));
       resolve({ status, alts, error });
     };
@@ -38,13 +56,14 @@ export function listen({ maxMs = 7000, onState = () => {} } = {}) {
     r.onresult = e => {
       const res = e.results[e.results.length - 1];
       alts = [...res].map(a => ({ text: a.transcript, conf: a.confidence }));
+      if (res.isFinal) finish('ok');
     };
     r.onerror = e => {
       if (r._cancelled) return finish('cancelled');
       if (e.error === 'not-allowed' || e.error === 'service-not-allowed') return finish('denied', e.error);
       if (alts.length) return finish('ok');
       if (e.error === 'no-speech' || (e.error === 'aborted' && /no speech/i.test(e.message || ''))) return finish('nospeech');
-      if (e.error === 'audio-capture') return finish('micbusy', e.message);
+      if (e.error === 'audio-capture') { audioMode('auto'); switchSession = false; return finish('micbusy', e.message); }
       finish('error', `${e.error}${e.message ? ': ' + e.message : ''}`);
     };
     r.onend = () => {
@@ -52,6 +71,7 @@ export function listen({ maxMs = 7000, onState = () => {} } = {}) {
       finish(alts.length ? 'ok' : 'nospeech');
     };
     timer = setTimeout(() => { try { r.stop(); } catch (e) { /* bỏ qua */ } }, maxMs);
+    audioMode('auto');
     try { r.start(); onState('starting'); } catch (e) { finish('error', e.message); }
   });
 }

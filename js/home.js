@@ -1,6 +1,6 @@
 import { h, icon, toast } from './dom.js';
 import { store } from './store.js';
-import { levelOf, accuracy, overallScore, scoreLabel } from './score.js';
+import { levelOf, priority, overallScore, scoreLabel } from './score.js';
 import { getLog } from './speech.js';
 
 const LEVEL_NAME = { weak: 'Weak', almost: 'Almost', clear: 'Clear', none: 'Not measured yet' };
@@ -20,15 +20,12 @@ function spark(hist) {
   return wrap;
 }
 
-/** Âm nên luyện tiếp: yếu nhất → chưa đo → null (đã rõ hết). */
+/** Âm nên luyện tiếp (xem priority trong score.js); null khi mọi âm đã rõ. */
 export function pickFix(ctx) {
   const st = store.sounds();
-  const ids = Object.keys(ctx.data.content);
-  const weak = ids.filter(id => ['weak', 'almost'].includes(levelOf(st[id]?.h)))
-    .sort((a, b) => accuracy(st[a].h) - accuracy(st[b].h));
-  if (weak.length) return { id: weak[0], fresh: false };
-  const fresh = ids.find(id => levelOf(st[id]?.h) === 'none');
-  return fresh ? { id: fresh, fresh: true } : null;
+  const id = Object.keys(ctx.data.content).reduce((m, x) => (priority(st[x]) < priority(st[m]) ? x : m));
+  const p = priority(st[id]);
+  return p >= 3 ? null : { id, title: p < 1 ? 'Fix next' : p < 2 ? 'Start with' : 'Keep going' };
 }
 
 export function renderHome(root, ctx, opts = {}) {
@@ -42,7 +39,7 @@ export function renderHome(root, ctx, opts = {}) {
     ? h('div', { class: 'card fix' },
       h('div', { class: 'badge lv-' + lv(fix.id) }, fix.id),
       h('div', { class: 'fix-text' },
-        h('b', {}, fix.fresh ? 'Start with' : 'Fix next'),
+        h('b', {}, fix.title),
         h('span', {}, content[fix.id].eg)),
       h('button', { class: 'round-btn', 'aria-label': 'Practice this sound', onclick: () => ctx.go('round', { soundId: fix.id }) }, icon('mic')))
     : h('div', { class: 'card fix' }, h('div', { class: 'fix-text' }, h('b', {}, 'Great work!'), h('span', {}, 'Every sound you have practiced is clear. Pick any sound to review.')));

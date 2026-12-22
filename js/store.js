@@ -8,10 +8,12 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); } ca
 export const store = {
   sounds: () => data.sounds,
   history: () => data.history,
-  record(id, ok) {
+  /** kind: 'word' | 'echo'. miss = câu gần nhất của âm này bị sai → ưu tiên ở lượt sau. */
+  record(id, ok, kind) {
     const s = data.sounds[id] || (data.sounds[id] = { h: [] });
     s.h.push(ok ? 1 : 0);
     s.h = s.h.slice(-10);
+    if (kind === 'echo') s.miss = !ok;
     save();
   },
   pushScore(score) {
@@ -28,5 +30,5 @@ export const store = {
     save();
     return i < 0;
   },
-  reset() { data = blank(); save(); },
+  reset() { data = { ...blank(), saved: data.saved }; save(); } // giữ các câu đã lưu,
 };

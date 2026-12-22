@@ -19,7 +19,7 @@ for (const [id, c] of Object.entries(content)) {
     if (!w[0].toLowerCase().includes(w[3])) errs.push(`${id}: "${w[0]}" không chứa phần tô sáng "${w[3]}"`);
   }
   for (const s of c.sents || []) {
-    if (s.length !== 2 || s.some(x => !x)) errs.push(`${id}: câu sai định dạng ${JSON.stringify(s)}`);
+    if (s.length !== 3 || s.some(x => !x) || !s[2].length) errs.push(`${id}: câu sai định dạng ${JSON.stringify(s)}`);
     else if (s[0].split(/\s+/).length < 3 || s[0].split(/\s+/).length > 12) errs.push(`${id}: câu quá ngắn/dài: ${s[0]}`);
   }
 }

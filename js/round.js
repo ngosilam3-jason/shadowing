@@ -1,6 +1,6 @@
 import { h, icon, sleep, shuffle, toast } from './dom.js';
 import { listen, cancelListen, speak, stopSpeak, asrSupported, dbg } from './speech.js';
-import { matchWord, scoreSentence, levelOf, accuracy, overallScore } from './score.js';
+import { norm, matchWord, scoreSentence, priority, overallScore } from './score.js';
 import { store } from './store.js';
 import { pickFix } from './home.js';
 
@@ -11,10 +11,7 @@ const STAGE_NAME = { hear: 'Listen', word: 'Words', echo: 'Sentences' };
 function pickSounds(ctx, n = 4) {
   const st = store.sounds();
   const rank = {};
-  for (const id of Object.keys(ctx.data.content)) {
-    const lv = levelOf(st[id]?.h);
-    rank[id] = lv === 'none' ? 0.9 + Math.random() * 0.05 : lv === 'clear' ? 1 + Math.random() : accuracy(st[id].h);
-  }
+  for (const id of Object.keys(ctx.data.content)) rank[id] = priority(st[id]) + Math.random() * 0.05;
   const fix = pickFix(ctx);
   const sorted = Object.keys(rank).filter(id => !fix || id !== fix.id).sort((a, b) => rank[a] - rank[b]);
   const order = fix ? [fix.id, ...sorted] : sorted;
@@ -39,7 +36,7 @@ function buildPlan(ctx, soundId) {
         const pair = ctx.data.content[id].pairs.find(p => p[0].toLowerCase() === w[0].toLowerCase());
         return { sound: id, w: w[0], ipa: w[1], vi: w[2], hl: w[3], confuser: pair ? pair[1] : null };
       }) },
-      { key: 'echo', items: ids.map(id => { const [en, vi] = take(id, 'sents'); return { sound: id, en, vi }; }) },
+      { key: 'echo', items: ids.map(id => { const [en, vi, focus] = take(id, 'sents'); return { sound: id, en, vi, focus }; }) },
     ],
   };
 }
@@ -86,13 +83,14 @@ async function hearItem(body, it, ctrl) {
     onclick: async ev => {
       if (answered) return; answered = true; stopSpeak();
       const ok = o.k === spoken;
+      dbg(`HEAR /${it.sound}/ played "${it[spoken]}", chose "${o.w}" → ${ok ? 'PASS' : 'FAIL'}`);
       ev.currentTarget.classList.add(ok ? 'right' : 'wrong');
       if (!ok) buttons.find(b => b.dataset.correct === '1').classList.add('right');
       await sleep(ok ? 750 : 1400);
       resolveFn(ok);
     },
   }, h('b', {}, o.w), h('span', {}, o.vi)));
-  const skip = h('button', { class: 'skip', type: 'button', onclick: () => { if (answered) return; answered = true; stopSpeak(); resolveFn(false); } }, 'Skip →');
+  const skip = h('button', { class: 'skip', type: 'button', onclick: () => { if (answered) return; answered = true; stopSpeak(); dbg(`HEAR /${it.sound}/ played "${it[spoken]}" → SKIPPED`); resolveFn(false); } }, 'Skip →');
   body.replaceChildren(h('div', { class: 'hear', dataset: { spoken: it[spoken] } },
     playBtn, h('h2', {}, 'Which one did you hear?'), h('div', { class: 'opts' }, buttons), skip));
   play();
@@ -126,6 +124,7 @@ async function wordItem(body, it, ctrl) {
     await sleep(250);
     if (res.status === 'ok') {
       const m = matchWord(it.w, res.alts, it.confuser);
+      dbg(`WORD /${it.sound}/ "${it.w}" try ${attempts + 1} → ${m.ok ? 'PASS' : `FAIL (heard "${m.heard}")`}`);
       if (m.ok) {
         wordEl.classList.add('ok'); feed.className = 'feed good'; feed.textContent = '✓ Nice, clear!';
         mic.set('idle', ''); busy = false;
@@ -159,8 +158,9 @@ async function echoItem(body, it, ctrl) {
   const mic = micButton();
   const feed = h('div', { class: 'feed' });
   const words = it.en.split(/\s+/);
+  const isFocus = w => it.focus.includes(norm(w));
   const blocks = h('div', { class: 'blocks' }, words.map(w => h('i', { style: `width:${Math.max(28, w.length * 11)}px` })));
-  const textEl = h('div', { class: 'sentence', hidden: true }, words.map((w, i) => h('span', { class: 'w' }, w + (i < words.length - 1 ? ' ' : ''))));
+  const textEl = h('div', { class: 'sentence', hidden: true }, words.map((w, i) => h('span', { class: 'w' + (isFocus(w) ? ' focus' : '') }, w + (i < words.length - 1 ? ' ' : ''))));
   const viEl = h('div', { class: 'vi', hidden: true }, it.vi);
   const spk = h('button', { class: 'side', type: 'button', 'aria-label': 'Hear the model', onclick: () => speak(it.en, 0.85) }, icon('speaker'));
   let resolveFn, attempts = 0, busy = true, finished = false, final = null;
@@ -175,7 +175,7 @@ async function echoItem(body, it, ctrl) {
   mic.btn.disabled = true;
 
   await speak(it.en, 0.85);
-  if (ctrl.aborted || finished) return { ok: false };
+  if (ctrl.aborted || finished) return { ok: false, skipped: true };
   blocks.hidden = true; textEl.hidden = false; viEl.hidden = false;
   mic.btn.disabled = false; mic.set('idle'); busy = false;
 
@@ -186,16 +186,20 @@ async function echoItem(body, it, ctrl) {
     if (ctrl.aborted || finished) return;
     mic.set('scoring'); await sleep(250);
     if (res.status === 'ok') {
-      const s = scoreSentence(it.en, res.alts);
+      const s = scoreSentence(it.en, res.alts, it.focus);
+      const swaps = s.missed.map(w => `${w.n}→${w.heard || '(nothing)'}`).join(', ');
+      dbg(`SENTENCE /${it.sound}/ "${it.en}" try ${attempts + 1} → ${s.ok ? 'PASS' : 'FAIL'} · ${Math.round(s.ratio * 100)}% words, option ${s.option + 1} · focus: ${it.focus.join(', ')}${swaps ? ' · missed: ' + swaps : ''}`);
       [...textEl.children].forEach((sp, i) => { sp.classList.toggle('hit', !!s.words[i]?.hit); sp.classList.toggle('miss', !s.words[i]?.hit); });
-      final = { ok: s.ok, ratio: s.ratio, heard: s.heard };
+      final = { ok: s.ok, soundOk: s.soundOk, ratio: s.ratio, heard: s.heard };
       if (s.ok) {
         feed.className = 'feed good'; feed.textContent = '✓ Nice, clear!'; mic.set('idle', ''); busy = false;
         await sleep(1300); return finish(final);
       }
       attempts++;
       feed.className = 'feed bad';
-      feed.textContent = `Heard: “${s.heard || '…'}”. Words in red were unclear.`;
+      feed.textContent = s.missed.length
+        ? s.missed.map(w => (w.heard ? `“${w.n}” sounded like “${w.heard}”` : `I didn't catch “${w.n}”`)).join(' · ')
+        : `Your /${it.sound}/ was clear, but other words were not. Heard: “${s.heard || '…'}”.`;
       if (attempts >= 2) {
         skip.textContent = 'Continue →'; skip.classList.add('strong'); mic.btn.disabled = true; mic.set('idle', 'TWO TRIES USED'); busy = false;
         return;
@@ -264,7 +268,9 @@ export async function startRound(root, ctx, opts = {}) {
       if (ctrl.aborted) return;
       if (typeof out === 'boolean') out = { ok: out };
       res.push(out);
-      if (st.key !== 'hear') store.record(st.items[i].sound, !!out.ok);
+      // Bỏ qua khi chưa nói lần nào thì không tính vào điểm của âm.
+      if (out.skipped) dbg(`${st.key.toUpperCase()} /${st.items[i].sound}/ skipped, not counted`);
+      else if (st.key !== 'hear') store.record(st.items[i].sound, !!(out.soundOk ?? out.ok), st.key);
     }
     paint(st.items.length, -1, res);
     results[st.key] = res;
