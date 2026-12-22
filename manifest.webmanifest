@@ -1,7 +1,7 @@
 {
-  "name": "Phát âm tiếng Anh",
-  "short_name": "Phát âm",
-  "description": "Luyện phát âm tiếng Anh giọng Mỹ theo từng âm",
+  "name": "English Pronunciation",
+  "short_name": "Pronounce",
+  "description": "Practice American English pronunciation sound by sound",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

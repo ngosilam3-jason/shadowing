@@ -2,10 +2,12 @@ import { h, icon, sleep, shuffle, toast } from './dom.js';
 import { listen, cancelListen, speak, stopSpeak, asrSupported, dbg } from './speech.js';
 import { matchWord, scoreSentence, levelOf, accuracy, overallScore } from './score.js';
 import { store } from './store.js';
+import { pickFix } from './home.js';
 
-const STAGE_NAME = { hear: 'Nghe', word: 'Phát âm từ', echo: 'Nhắc lại câu' };
+const STAGE_NAME = { hear: 'Listen', word: 'Words', echo: 'Sentences' };
 
 /* ---------- lập kế hoạch một lượt ---------- */
+// Nút Practice: âm "Fix next" luôn đứng đầu, rồi tới các âm yếu/chưa đo khác (4 âm khác nhau nếu đủ nội dung).
 function pickSounds(ctx, n = 4) {
   const st = store.sounds();
   const rank = {};
@@ -13,9 +15,11 @@ function pickSounds(ctx, n = 4) {
     const lv = levelOf(st[id]?.h);
     rank[id] = lv === 'none' ? 0.9 + Math.random() * 0.05 : lv === 'clear' ? 1 + Math.random() : accuracy(st[id].h);
   }
-  const sorted = Object.keys(rank).sort((a, b) => rank[a] - rank[b]);
+  const fix = pickFix(ctx);
+  const sorted = Object.keys(rank).filter(id => !fix || id !== fix.id).sort((a, b) => rank[a] - rank[b]);
+  const order = fix ? [fix.id, ...sorted] : sorted;
   const out = [];
-  while (out.length < n) out.push(sorted[out.length % sorted.length]);
+  while (out.length < n) out.push(order[out.length % order.length]);
   return out;
 }
 
@@ -48,20 +52,20 @@ function highlight(word, hl) {
 }
 
 function micButton() {
-  const btn = h('button', { class: 'mic', type: 'button', 'aria-label': 'Chạm để nói' }, icon('mic'));
-  const label = h('div', { class: 'mic-label' }, 'CHẠM ĐỂ NÓI');
+  const btn = h('button', { class: 'mic', type: 'button', 'aria-label': 'Tap to speak' }, icon('mic'));
+  const label = h('div', { class: 'mic-label' }, 'TAP TO SPEAK');
   const set = (state, text) => {
     btn.dataset.state = state;
-    label.textContent = text ?? ({ idle: 'CHẠM ĐỂ NÓI', listening: 'ĐANG NGHE…', hearing: 'ĐANG NGHE…', scoring: 'ĐANG CHẤM…' }[state] || '');
+    label.textContent = text ?? ({ idle: 'TAP TO SPEAK', listening: 'LISTENING…', hearing: 'LISTENING…', scoring: 'SCORING…' }[state] || '');
   };
   return { btn, label, set, el: h('div', { class: 'mic-wrap' }, btn, label) };
 }
 
 const MSG = {
-  nospeech: 'Không nghe thấy gì. Chạm mic và nói to, rõ hơn nhé.',
-  denied: 'Chưa có quyền micro. Bấm "aA" trên thanh địa chỉ Safari → Cài đặt trang web → Micrô → Cho phép.',
-  micbusy: 'Micro đang bận, chờ một chút rồi chạm lại.',
-  unsupported: 'Trình duyệt này không hỗ trợ nhận dạng giọng nói. Hãy mở bằng Safari trên iPhone.',
+  nospeech: "I didn't hear anything. Tap the mic and speak a little louder.",
+  denied: 'Microphone access is blocked. In Safari tap "aA" in the address bar → Website Settings → Microphone → Allow.',
+  micbusy: 'The microphone is busy. Wait a moment, then tap again.',
+  unsupported: 'This browser does not support speech recognition. Open the app in Safari on iPhone.',
 };
 
 /* ---------- chặng 1: nghe phân biệt ---------- */
@@ -70,7 +74,7 @@ async function hearItem(body, it, ctrl) {
   const opts = shuffle([{ k: 'a', w: it.a, vi: it.va }, { k: 'b', w: it.b, vi: it.vb }]);
   let answered = false, resolveFn;
   const done = new Promise(r => { resolveFn = r; });
-  const playBtn = h('button', { class: 'bigplay', type: 'button', 'aria-label': 'Nghe' }, icon('play'));
+  const playBtn = h('button', { class: 'bigplay', type: 'button', 'aria-label': 'Listen' }, icon('play'));
   const play = async () => {
     playBtn.classList.add('playing'); playBtn.replaceChildren(icon('wave'));
     await speak(it[spoken], 0.8);
@@ -88,9 +92,9 @@ async function hearItem(body, it, ctrl) {
       resolveFn(ok);
     },
   }, h('b', {}, o.w), h('span', {}, o.vi)));
-  const skip = h('button', { class: 'skip', type: 'button', onclick: () => { if (answered) return; answered = true; stopSpeak(); resolveFn(false); } }, 'Bỏ qua →');
+  const skip = h('button', { class: 'skip', type: 'button', onclick: () => { if (answered) return; answered = true; stopSpeak(); resolveFn(false); } }, 'Skip →');
   body.replaceChildren(h('div', { class: 'hear', dataset: { spoken: it[spoken] } },
-    playBtn, h('h2', {}, 'Bạn nghe thấy từ nào?'), h('div', { class: 'opts' }, buttons), skip));
+    playBtn, h('h2', {}, 'Which one did you hear?'), h('div', { class: 'opts' }, buttons), skip));
   play();
   const r = await Promise.race([done, ctrl.p]);
   return r === 'abort' ? false : r;
@@ -101,10 +105,10 @@ async function wordItem(body, it, ctrl) {
   const mic = micButton();
   const feed = h('div', { class: 'feed' });
   const wordEl = h('div', { class: 'bigword' }, highlight(it.w, it.hl));
-  const spk = h('button', { class: 'side', type: 'button', 'aria-label': 'Nghe mẫu', onclick: () => speak(it.w, 0.8) }, icon('speaker'));
+  const spk = h('button', { class: 'side', type: 'button', 'aria-label': 'Hear the model', onclick: () => speak(it.w, 0.8) }, icon('speaker'));
   let resolveFn, attempts = 0, busy = false, nospeech = 0, finished = false, final = null;
   const done = new Promise(r => { resolveFn = r; });
-  const skip = h('button', { class: 'skip', type: 'button', onclick: () => { if (finished) return; finished = true; cancelListen(); stopSpeak(); resolveFn(final || { ok: false, skipped: true }); } }, 'Bỏ qua →');
+  const skip = h('button', { class: 'skip', type: 'button', onclick: () => { if (finished) return; finished = true; cancelListen(); stopSpeak(); resolveFn(final || { ok: false, skipped: true }); } }, 'Skip →');
   const finish = res => { if (finished) return; finished = true; resolveFn(res); };
 
   body.replaceChildren(h('div', { class: 'wordscreen', dataset: { target: it.w } },
@@ -123,27 +127,27 @@ async function wordItem(body, it, ctrl) {
     if (res.status === 'ok') {
       const m = matchWord(it.w, res.alts, it.confuser);
       if (m.ok) {
-        wordEl.classList.add('ok'); feed.className = 'feed good'; feed.textContent = '✓ Rõ rồi!';
+        wordEl.classList.add('ok'); feed.className = 'feed good'; feed.textContent = '✓ Nice, clear!';
         mic.set('idle', ''); busy = false;
         await sleep(1000);
         return finish({ ok: true, heard: m.heard });
       }
       attempts++;
       feed.className = 'feed bad';
-      feed.textContent = m.confused ? `Nghe giống «${m.confused}». Bạn đã nói: «${m.heard}».` : `Nghe ra: «${m.heard || '…'}».`;
+      feed.textContent = m.confused ? `That sounded like “${m.confused}”. Heard: “${m.heard}”.` : `Heard: “${m.heard || '…'}”.`;
       if (attempts >= 2) {
-        wordEl.classList.add('bad'); skip.textContent = 'Tiếp tục →'; skip.classList.add('strong');
-        mic.set('idle', 'ĐÃ ĐỦ 2 LẦN');
+        wordEl.classList.add('bad'); skip.textContent = 'Continue →'; skip.classList.add('strong');
+        mic.set('idle', 'TWO TRIES USED');
         mic.btn.disabled = true; busy = false;
-        feed.textContent += ' Tiếp tục nhé.';
+        feed.textContent += ' Let’s move on.';
         final = { ok: false, heard: m.heard };
         return;
       }
-      mic.set('idle', 'THỬ LẠI'); busy = false;
+      mic.set('idle', 'TRY AGAIN'); busy = false;
       return;
     }
-    feed.className = 'feed bad'; feed.textContent = MSG[res.status] || `Lỗi: ${res.error || res.status}`;
-    if (res.status === 'nospeech' && ++nospeech >= 3) feed.textContent += ' (Nếu vẫn không được, kiểm tra quyền micro của Safari.)';
+    feed.className = 'feed bad'; feed.textContent = MSG[res.status] || `Error: ${res.error || res.status}`;
+    if (res.status === 'nospeech' && ++nospeech >= 3) feed.textContent += ' (If this keeps happening, check Safari’s microphone permission.)';
     mic.set('idle'); busy = false;
   };
   const r = await Promise.race([done, ctrl.p]);
@@ -158,16 +162,16 @@ async function echoItem(body, it, ctrl) {
   const blocks = h('div', { class: 'blocks' }, words.map(w => h('i', { style: `width:${Math.max(28, w.length * 11)}px` })));
   const textEl = h('div', { class: 'sentence', hidden: true }, words.map((w, i) => h('span', { class: 'w' }, w + (i < words.length - 1 ? ' ' : ''))));
   const viEl = h('div', { class: 'vi', hidden: true }, it.vi);
-  const spk = h('button', { class: 'side', type: 'button', 'aria-label': 'Nghe mẫu', onclick: () => speak(it.en, 0.85) }, icon('speaker'));
+  const spk = h('button', { class: 'side', type: 'button', 'aria-label': 'Hear the model', onclick: () => speak(it.en, 0.85) }, icon('speaker'));
   let resolveFn, attempts = 0, busy = true, finished = false, final = null;
   const done = new Promise(r => { resolveFn = r; });
-  const skip = h('button', { class: 'skip', type: 'button', onclick: () => { if (finished) return; finished = true; cancelListen(); stopSpeak(); resolveFn(final || { ok: false, skipped: true }); } }, 'Bỏ qua →');
+  const skip = h('button', { class: 'skip', type: 'button', onclick: () => { if (finished) return; finished = true; cancelListen(); stopSpeak(); resolveFn(final || { ok: false, skipped: true }); } }, 'Skip →');
   const finish = res => { if (finished) return; finished = true; resolveFn(res); };
 
   body.replaceChildren(h('div', { class: 'echoscreen', dataset: { target: it.en } },
     h('div', { class: 'textbox' }, blocks, textEl, viEl), feed,
     h('div', { class: 'controls' }, spk, mic.el, skip)));
-  mic.set('idle', 'NGHE TRƯỚC…');
+  mic.set('idle', 'LISTEN FIRST…');
   mic.btn.disabled = true;
 
   await speak(it.en, 0.85);
@@ -186,19 +190,19 @@ async function echoItem(body, it, ctrl) {
       [...textEl.children].forEach((sp, i) => { sp.classList.toggle('hit', !!s.words[i]?.hit); sp.classList.toggle('miss', !s.words[i]?.hit); });
       final = { ok: s.ok, ratio: s.ratio, heard: s.heard };
       if (s.ok) {
-        feed.className = 'feed good'; feed.textContent = '✓ Rõ rồi!'; mic.set('idle', ''); busy = false;
+        feed.className = 'feed good'; feed.textContent = '✓ Nice, clear!'; mic.set('idle', ''); busy = false;
         await sleep(1300); return finish(final);
       }
       attempts++;
       feed.className = 'feed bad';
-      feed.textContent = `Nghe ra: «${s.heard || '…'}». Các từ màu đỏ chưa rõ.`;
+      feed.textContent = `Heard: “${s.heard || '…'}”. Words in red were unclear.`;
       if (attempts >= 2) {
-        skip.textContent = 'Tiếp tục →'; skip.classList.add('strong'); mic.btn.disabled = true; mic.set('idle', 'ĐÃ ĐỦ 2 LẦN'); busy = false;
+        skip.textContent = 'Continue →'; skip.classList.add('strong'); mic.btn.disabled = true; mic.set('idle', 'TWO TRIES USED'); busy = false;
         return;
       }
-      mic.set('idle', 'THỬ LẠI'); busy = false; return;
+      mic.set('idle', 'TRY AGAIN'); busy = false; return;
     }
-    feed.className = 'feed bad'; feed.textContent = MSG[res.status] || `Lỗi: ${res.error || res.status}`;
+    feed.className = 'feed bad'; feed.textContent = MSG[res.status] || `Error: ${res.error || res.status}`;
     mic.set('idle'); busy = false;
   };
   const r = await Promise.race([done, ctrl.p]);
@@ -211,15 +215,15 @@ async function summary(body, items, results, ctrl) {
   let resolveFn;
   const done = new Promise(r => { resolveFn = r; });
   const list = items.map(it => {
-    const b = h('button', { class: 'bm' + (store.isSaved(it.en) ? ' on' : ''), type: 'button', 'aria-label': 'Lưu câu', onclick: () => b.classList.toggle('on', store.toggleSaved({ en: it.en, vi: it.vi })) }, icon('bookmark'));
+    const b = h('button', { class: 'bm' + (store.isSaved(it.en) ? ' on' : ''), type: 'button', 'aria-label': 'Save sentence', onclick: () => b.classList.toggle('on', store.toggleSaved({ en: it.en, vi: it.vi })) }, icon('bookmark'));
     return h('div', { class: 'line' }, h('div', {}, h('div', { class: 'en' }, it.en), h('div', { class: 'vi' }, it.vi)), b);
   });
   body.replaceChildren(h('div', { class: 'summary' },
     h('div', { class: 'sum-ic' }, icon('mic')),
-    h('h2', { class: 'sum-title' }, `${n} / ${items.length} câu rõ`),
+    h('h2', { class: 'sum-title' }, `${n} / ${items.length} clear`),
     h('div', { class: 'lines' }, list),
-    h('p', { class: 'hint' }, 'Chạm dấu trang để giữ lại câu'),
-    h('button', { class: 'btn primary', type: 'button', onclick: () => resolveFn() }, 'Tiếp tục')));
+    h('p', { class: 'hint' }, 'Tap the bookmark to keep a sentence'),
+    h('button', { class: 'btn primary', type: 'button', onclick: () => resolveFn() }, 'Continue')));
   await Promise.race([done, ctrl.p]);
 }
 
@@ -232,8 +236,8 @@ export async function startRound(root, ctx, opts = {}) {
   const chip = h('div', { class: 'sound-chip' });
   const body = h('div', { class: 'stage-body' });
   const close = h('button', {
-    class: 'x', type: 'button', 'aria-label': 'Thoát',
-    onclick: () => { if (confirm('Thoát buổi luyện này?')) { abort(); cancelListen(); stopSpeak(); ctx.go('home'); } },
+    class: 'x', type: 'button', 'aria-label': 'Close',
+    onclick: () => { if (confirm('Leave this session?')) { abort(); cancelListen(); stopSpeak(); ctx.go('home'); } },
   }, '✕');
   const screen = h('div', { class: 'round' }, h('div', { class: 'top' }, close, segs), chip, body);
   root.replaceChildren(screen);
@@ -247,7 +251,7 @@ export async function startRound(root, ctx, opts = {}) {
     const st = plan.stages[s];
     screen.dataset.stage = st.key;
     if (s > 0) {
-      body.replaceChildren(h('div', { class: 'upnext' }, h('small', {}, 'TIẾP THEO'), h('div', {}, STAGE_NAME[st.key])));
+      body.replaceChildren(h('div', { class: 'upnext' }, h('small', {}, 'UP NEXT'), h('div', {}, STAGE_NAME[st.key])));
       chip.textContent = '';
       await Promise.race([sleep(1100), ctrl.p]);
       if (ctrl.aborted) return;

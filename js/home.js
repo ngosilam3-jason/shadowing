@@ -3,7 +3,7 @@ import { store } from './store.js';
 import { levelOf, accuracy, overallScore, scoreLabel } from './score.js';
 import { getLog } from './speech.js';
 
-const LEVEL_NAME = { weak: 'Yếu', almost: 'Gần được', clear: 'Rõ', none: 'Chưa đo' };
+const LEVEL_NAME = { weak: 'Weak', almost: 'Almost', clear: 'Clear', none: 'Not measured yet' };
 
 function spark(hist) {
   const W = 200, H = 44, pts = hist.slice(-20).map(x => x.s);
@@ -42,16 +42,16 @@ export function renderHome(root, ctx, opts = {}) {
     ? h('div', { class: 'card fix' },
       h('div', { class: 'badge lv-' + lv(fix.id) }, fix.id),
       h('div', { class: 'fix-text' },
-        h('b', {}, fix.fresh ? 'Bắt đầu với' : 'Sửa tiếp'),
+        h('b', {}, fix.fresh ? 'Start with' : 'Fix next'),
         h('span', {}, content[fix.id].eg)),
-      h('button', { class: 'round-btn', 'aria-label': 'Luyện âm này', onclick: () => ctx.go('round', { soundId: fix.id }) }, icon('mic')))
-    : h('div', { class: 'card fix' }, h('div', { class: 'fix-text' }, h('b', {}, 'Tuyệt vời!'), h('span', {}, 'Mọi âm đã luyện đều rõ. Chọn một âm bất kỳ để ôn.')));
+      h('button', { class: 'round-btn', 'aria-label': 'Practice this sound', onclick: () => ctx.go('round', { soundId: fix.id }) }, icon('mic')))
+    : h('div', { class: 'card fix' }, h('div', { class: 'fix-text' }, h('b', {}, 'Great work!'), h('span', {}, 'Every sound you have practiced is clear. Pick any sound to review.')));
 
   const grid = h('div', { class: 'grid' }, rows.flat().map(id => {
     const has = !!content[id];
     return h('button', {
-      class: `cell lv-${lv(id)}${has ? '' : ' off'}`, type: 'button', 'aria-label': `Âm ${id}`,
-      onclick: () => has ? ctx.go('round', { soundId: id }) : toast(`Chưa có bài luyện cho âm /${id}/.`),
+      class: `cell lv-${lv(id)}${has ? '' : ' off'}`, type: 'button', 'aria-label': `Sound ${id}`,
+      onclick: () => has ? ctx.go('round', { soundId: id }) : toast(`No lessons for /${id}/ yet.`),
     }, id);
   }));
 
@@ -59,44 +59,44 @@ export function renderHome(root, ctx, opts = {}) {
     h('span', {}, h('i', { class: 'dot lv-' + k }), LEVEL_NAME[k])));
 
   const dbg = h('details', { class: 'dbg' },
-    h('summary', {}, 'Nhật ký kỹ thuật'),
+    h('summary', {}, 'Technical log'),
     h('pre', {}, ''),
     h('div', { class: 'dbg-btns' },
       h('button', { class: 'btn-s', onclick: async () => {
-        const txt = getLog() || '(trống)';
+        const txt = getLog() || '(empty)';
         dbg.querySelector('pre').textContent = txt;
-        try { await navigator.clipboard.writeText(txt); toast('Đã sao chép nhật ký'); } catch (e) { toast('Chọn và sao chép thủ công'); }
-      } }, 'Hiện và sao chép'),
-      h('button', { class: 'btn-s danger', onclick: () => { if (confirm('Xoá toàn bộ điểm và tiến độ?')) { store.reset(); ctx.go('home'); } } }, 'Xoá tiến độ')));
+        try { await navigator.clipboard.writeText(txt); toast('Log copied'); } catch (e) { toast('Select and copy it manually'); }
+      } }, 'Show and copy'),
+      h('button', { class: 'btn-s danger', onclick: () => { if (confirm('Delete all scores and progress?')) { store.reset(); ctx.go('home'); } } }, 'Reset progress')));
 
   root.replaceChildren(h('div', { class: 'home' },
-    h('h1', {}, 'Phát âm'),
-    h('div', { class: 'eyebrow' }, 'ĐIỂM CỦA BẠN'),
+    h('h1', {}, 'Pronunciation'),
+    h('div', { class: 'eyebrow' }, 'YOUR SCORE'),
     h('div', { class: 'scorerow' },
       h('div', { class: 'score' + (score == null ? ' none' : '') }, score == null ? '–' : String(score)),
       spark(store.history())),
     h('div', { class: 'scorelabel' }, scoreLabel(score)),
     fixCard,
-    h('div', { class: 'eyebrow' }, 'TẤT CẢ ÂM'),
+    h('div', { class: 'eyebrow' }, 'ALL SOUNDS'),
     grid, legend, dbg,
-    h('button', { class: 'fab', onclick: () => ctx.go('round', {}) }, h('span', { class: 'round-btn big' }, icon('play')), h('small', {}, 'LUYỆN'))));
+    h('button', { class: 'fab', onclick: () => ctx.go('round', {}) }, h('span', { class: 'round-btn big' }, icon('play')), h('small', {}, 'PRACTICE'))));
 
   if (opts.sheet) showSheet(root, ctx, opts.sheet);
 }
 
 function showSheet(root, ctx, s) {
   const close = () => wrap.remove();
-  const row = (name, ic, r) => h('div', { class: 'srow2' },
+  const row = (name, ic, r, unit) => h('div', { class: 'srow2' },
     h('span', { class: 'sic' }, icon(ic)),
-    h('div', {}, h('b', {}, name), h('span', {}, `${r.filter(Boolean).length}/${r.length} ${name === 'Nghe' ? 'đúng' : 'rõ'}`)),
+    h('div', {}, h('b', {}, name), h('span', {}, `${r.filter(Boolean).length}/${r.length} ${unit}`)),
     h('span', { class: 'tick' }, icon('check')));
   const wrap = h('div', { class: 'sheet-wrap' },
     h('div', { class: 'backdrop', onclick: close }),
     h('div', { class: 'sheet' },
       h('div', { class: 'grab' }),
-      h('h2', {}, `Xong lượt ${s.round}`),
-      row('Nghe', 'speaker', s.hear), row('Phát âm từ', 'wave', s.word), row('Nhắc lại câu', 'mic', s.echo),
-      h('button', { class: 'btn primary', onclick: () => ctx.go('round', { soundId: s.soundId }) }, 'Lượt tiếp theo'),
-      h('button', { class: 'btn ghost', onclick: () => ctx.go('round', { plan: s.plan }) }, 'Làm lại lượt này')));
+      h('h2', {}, `Round ${s.round} complete`),
+      row('Listen', 'speaker', s.hear, 'correct'), row('Words', 'wave', s.word, 'clear'), row('Sentences', 'mic', s.echo, 'clear'),
+      h('button', { class: 'btn primary', onclick: () => ctx.go('round', { soundId: s.soundId }) }, 'Next round'),
+      h('button', { class: 'btn ghost', onclick: () => ctx.go('round', { plan: s.plan }) }, 'Try again')));
   root.append(wrap);
 }

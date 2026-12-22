@@ -20,15 +20,15 @@ const ctx = {
   try {
     ctx.data = await loadData();
   } catch (e) {
-    root.replaceChildren(h('p', { class: 'err' }, 'Không tải được dữ liệu bài học. Kiểm tra kết nối rồi tải lại trang. (' + e.message + ')'));
+    root.replaceChildren(h('p', { class: 'err' }, 'Could not load the lesson data. Check your connection and reload. (' + e.message + ')'));
     return;
   }
   if (!asrSupported) {
-    root.before(h('div', { class: 'banner' }, 'Trình duyệt này không hỗ trợ nhận dạng giọng nói. Hãy mở bằng Safari trên iPhone.'));
+    root.before(h('div', { class: 'banner' }, 'This browser does not support speech recognition. Open the app in Safari on iPhone.'));
   } else if (!window.isSecureContext) {
-    root.before(h('div', { class: 'banner' }, 'Trang chưa chạy trên HTTPS nên micro sẽ bị chặn.'));
+    root.before(h('div', { class: 'banner' }, 'This page is not on HTTPS, so the microphone will be blocked.'));
   }
-  dbg('Khởi động. ' + navigator.userAgent.slice(0, 80));
+  dbg('Started. ' + navigator.userAgent.slice(0, 80));
   ctx.go('home');
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     navigator.serviceWorker.register('sw.js').catch(() => { /* không sao */ });

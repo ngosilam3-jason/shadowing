@@ -75,9 +75,9 @@ export function overallScore(sounds) {
   return accs.length ? Math.round(100 * accs.reduce((a, b) => a + b, 0) / accs.length) : null;
 }
 export function scoreLabel(s) {
-  if (s == null) return 'Chưa có điểm — hãy luyện một lượt';
-  if (s >= 85) return 'Rất dễ hiểu';
-  if (s >= 70) return 'Khá rõ';
-  if (s >= 50) return 'Tạm hiểu được';
-  return 'Cần luyện thêm';
+  if (s == null) return 'No score yet. Complete a round.';
+  if (s >= 85) return 'Easy to understand';
+  if (s >= 70) return 'Mostly clear';
+  if (s >= 50) return 'Understandable';
+  return 'Needs practice';
 }
