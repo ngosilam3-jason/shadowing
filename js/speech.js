@@ -17,8 +17,8 @@ let cur = null;
 
 // Lỗi Safari iOS 26/27 (WebKit bug 321436): sau khi một phiên nghe bị cắt bằng stop()/abort(), hoặc sau khi phát
 // âm thanh, các phiên sau mở được micro nhưng không nhận tiếng nào; tải lại trang không hết, phải tắt hẳn Safari.
-// Mẫu chỉ đọc một lần khi vào mục (và khi bấm loa); chạm mic là nghe ngay. Để phiên nghe tự kết thúc,
-// KHÔNG đụng tới navigator.audioSession, chỉ abort() khi người dùng bỏ qua giữa chừng.
+// Cách tránh được báo là chạy: đọc mẫu bằng speechSynthesis, start() ngay khi đọc xong, để phiên nghe tự kết thúc,
+// KHÔNG đụng tới navigator.audioSession, chỉ abort() khi người dùng thoát hẳn lượt luyện.
 let silent = 0; // số lần liên tiếp micro mở mà không có tiếng nào
 export function cancelListen() {
   if (cur) { cur._cancelled = true; try { cur.abort(); } catch (e) { /* bỏ qua */ } }

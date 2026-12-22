@@ -28,7 +28,7 @@ const ctx = {
   } else if (!window.isSecureContext) {
     root.before(h('div', { class: 'banner' }, 'This page is not on HTTPS, so the microphone will be blocked.'));
   }
-  dbg(`Started ${new Date().toISOString().slice(0, 10)} · scoring v2, mic v5. ` + navigator.userAgent.slice(0, 80));
+  dbg(`Started ${new Date().toISOString().slice(0, 10)} · scoring v2, auto v6. ` + navigator.userAgent.slice(0, 80));
   ctx.go('home');
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     navigator.serviceWorker.register('sw.js').catch(() => { /* không sao */ });

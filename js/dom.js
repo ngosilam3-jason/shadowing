@@ -17,6 +17,7 @@ const ICONS = {
   mic: '<path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8"/>',
   speaker: '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>',
   play: '<polygon points="7 4 20 12 7 20 7 4" fill="currentColor"/>',
+  pause: '<path d="M8 5v14M16 5v14"/>',
   check: '<polyline points="20 6 9 17 4 12"/>',
   bookmark: '<path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>',
   wave: '<path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/>',
