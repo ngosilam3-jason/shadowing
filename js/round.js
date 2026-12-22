@@ -53,13 +53,14 @@ function micButton() {
   const label = h('div', { class: 'mic-label' }, 'TAP TO SPEAK');
   const set = (state, text) => {
     btn.dataset.state = state;
-    label.textContent = text ?? ({ idle: 'TAP TO SPEAK', listening: 'LISTENING…', hearing: 'LISTENING…', scoring: 'SCORING…' }[state] || '');
+    label.textContent = text ?? ({ idle: 'TAP TO SPEAK', prompt: 'LISTEN…', starting: 'GET READY…', listening: 'SPEAK NOW', hearing: 'LISTENING…', scoring: 'SCORING…' }[state] || '');
   };
   return { btn, label, set, el: h('div', { class: 'mic-wrap' }, btn, label) };
 }
 
 const MSG = {
   nospeech: "I didn't hear anything. Tap the mic and speak a little louder.",
+  deaf: 'Safari’s speech recognition is stuck (a known iPhone bug), it’s not your voice. Close Safari completely: open the app switcher, swipe Safari up, then open this page again.',
   denied: 'Microphone access is blocked. In Safari tap "aA" in the address bar → Website Settings → Microphone → Allow.',
   micbusy: 'The microphone is busy. Wait a moment, then tap again.',
   unsupported: 'This browser does not support speech recognition. Open the app in Safari on iPhone.',
@@ -104,7 +105,7 @@ async function wordItem(body, it, ctrl) {
   const feed = h('div', { class: 'feed' });
   const wordEl = h('div', { class: 'bigword' }, highlight(it.w, it.hl));
   const spk = h('button', { class: 'side', type: 'button', 'aria-label': 'Hear the model', onclick: () => speak(it.w, 0.8) }, icon('speaker'));
-  let resolveFn, attempts = 0, busy = false, nospeech = 0, finished = false, final = null;
+  let resolveFn, attempts = 0, busy = false, finished = false, final = null;
   const done = new Promise(r => { resolveFn = r; });
   const skip = h('button', { class: 'skip', type: 'button', onclick: () => { if (finished) return; finished = true; cancelListen(); stopSpeak(); resolveFn(final || { ok: false, skipped: true }); } }, 'Skip →');
   const finish = res => { if (finished) return; finished = true; resolveFn(res); };
@@ -117,8 +118,8 @@ async function wordItem(body, it, ctrl) {
 
   mic.btn.onclick = async () => {
     if (busy || finished) return;
-    busy = true; stopSpeak(); feed.textContent = ''; mic.set('listening');
-    const res = await listen({ maxMs: 6500, onState: s => { if (s === 'hearing') mic.set('hearing'); } });
+    busy = true; stopSpeak(); feed.textContent = ''; mic.set('prompt');
+    const res = await listen({ prompt: it.w, rate: 0.8, onState: s => mic.set(s) });
     if (ctrl.aborted || finished) return;
     mic.set('scoring');
     await sleep(250);
@@ -146,7 +147,6 @@ async function wordItem(body, it, ctrl) {
       return;
     }
     feed.className = 'feed bad'; feed.textContent = MSG[res.status] || `Error: ${res.error || res.status}`;
-    if (res.status === 'nospeech' && ++nospeech >= 3) feed.textContent += ' (If this keeps happening, check Safari’s microphone permission.)';
     mic.set('idle'); busy = false;
   };
   const r = await Promise.race([done, ctrl.p]);
@@ -181,8 +181,8 @@ async function echoItem(body, it, ctrl) {
 
   mic.btn.onclick = async () => {
     if (busy || finished) return;
-    busy = true; stopSpeak(); feed.textContent = ''; mic.set('listening');
-    const res = await listen({ maxMs: 11000, onState: s => { if (s === 'hearing') mic.set('hearing'); } });
+    busy = true; stopSpeak(); feed.textContent = ''; mic.set('prompt');
+    const res = await listen({ prompt: it.en, rate: 0.85, maxMs: 16000, onState: s => mic.set(s) });
     if (ctrl.aborted || finished) return;
     mic.set('scoring'); await sleep(250);
     if (res.status === 'ok') {

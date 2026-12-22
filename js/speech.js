@@ -15,47 +15,41 @@ export const getLog = () => logBuf.join('\n');
 
 let cur = null;
 
-// Safari trên iPhone có thể giữ micro (chấm cam) sau khi nhận dạng xong.
-// CHỈ nhả micro khi rời lượt luyện. Ngắt/đổi phiên âm thanh giữa các lần nghe làm lần nghe sau không thu được tiếng.
-let last = null;
-export function releaseMic() {
-  cancelListen();
-  if (!last) return;
-  try { last.abort(); } catch (e) { /* đã dừng */ }
-  last = null;
-  const as = navigator.audioSession;
-  if (as) {
-    try { as.type = 'playback'; setTimeout(() => { try { as.type = 'auto'; } catch (e) { /* bỏ qua */ } }, 300); } catch (e) { dbg('audioSession: ' + e.message); }
-  }
-  dbg('Mic released');
-}
-// Rời app hoặc khoá máy → ngắt micro ngay.
-document.addEventListener('visibilitychange', () => { if (document.hidden) releaseMic(); });
-window.addEventListener('pagehide', () => releaseMic());
-
+// Lỗi Safari iOS 26/27 (WebKit bug 321436): sau khi một phiên nghe bị cắt bằng stop()/abort(), hoặc sau khi phát
+// âm thanh, các phiên sau mở được micro nhưng không nhận tiếng nào; tải lại trang không hết, phải tắt hẳn Safari.
+// Cách tránh được báo là chạy: đọc mẫu bằng speechSynthesis rồi start() ngay khi đọc xong, để phiên tự kết thúc,
+// KHÔNG đụng tới navigator.audioSession, chỉ abort() khi người dùng bỏ qua giữa chừng.
+let seq = 0;    // tăng lên để huỷ lần nghe đang ở bước đọc mẫu
+let silent = 0; // số lần liên tiếp micro mở mà không có tiếng nào
 export function cancelListen() {
+  seq++;
   if (cur) { cur._cancelled = true; try { cur.abort(); } catch (e) { /* bỏ qua */ } }
 }
 
-/** Trả về {status, alts, error}. status: ok | nospeech | denied | micbusy | unsupported | cancelled | error */
-export function listen({ maxMs = 7000, onState = () => {} } = {}) {
+/** Trả về {status, alts, error}. status: ok | nospeech | deaf | denied | micbusy | unsupported | cancelled | error */
+export async function listen({ prompt, rate = 0.8, maxMs = 12000, onState = () => {} } = {}) {
   cancelListen();
+  const id = seq;
+  if (prompt) { onState('prompt'); await speak(prompt, rate); }
+  if (id !== seq) return { status: 'cancelled', alts: [] };
   return new Promise(resolve => {
     if (!SR) return resolve({ status: 'unsupported', alts: [] });
     const r = new SR();
-    cur = r; last = r;
+    cur = r;
     const t0 = Date.now(), ev = [];
     const mark = n => ev.push(`${n} ${((Date.now() - t0) / 1000).toFixed(1)}s`);
     r.lang = 'en-US'; r.interimResults = true; r.maxAlternatives = 5; r.continuous = false;
-    let alts = [], done = false, timer;
+    let alts = [], done = false, heardSpeech = false, timer;
     const finish = (status, error) => {
       if (done) return; done = true; clearTimeout(timer);
       if (cur === r) cur = null;
+      if (status === 'ok' || heardSpeech) silent = 0;
+      else if (status === 'nospeech' && ++silent >= 2) status = 'deaf';
       dbg(`ASR ${status}${error ? ' (' + error + ')' : ''}: ` + alts.map(a => `${a.text} ${Math.round((a.conf || 0) * 100)}%`).join(' | ') + ` [${ev.join(', ')}, end ${((Date.now() - t0) / 1000).toFixed(1)}s]`);
       resolve({ status, alts, error });
     };
     r.onaudiostart = () => { mark('audio'); onState('listening'); };
-    r.onspeechstart = () => { mark('speech'); onState('hearing'); };
+    r.onspeechstart = () => { heardSpeech = true; mark('speech'); onState('hearing'); };
     r.onresult = e => {
       const res = e.results[e.results.length - 1];
       alts = [...res].map(a => ({ text: a.transcript, conf: a.confidence }));
@@ -72,7 +66,11 @@ export function listen({ maxMs = 7000, onState = () => {} } = {}) {
       if (r._cancelled) return finish('cancelled');
       finish(alts.length ? 'ok' : 'nospeech');
     };
-    timer = setTimeout(() => { try { r.stop(); } catch (e) { /* bỏ qua */ } }, maxMs);
+    // Chỉ dừng cưỡng bức khi quá lâu; nếu sau đó vẫn không có sự kiện end thì tự kết thúc để giao diện không treo.
+    timer = setTimeout(() => {
+      try { r.stop(); } catch (e) { /* bỏ qua */ }
+      setTimeout(() => finish(alts.length ? 'ok' : 'nospeech', 'timeout'), 1500);
+    }, maxMs);
     try { r.start(); onState('starting'); } catch (e) { finish('error', e.message); }
   });
 }
@@ -96,7 +94,7 @@ export function speak(text, rate = 0.9) {
   return new Promise(res => {
     const synth = window.speechSynthesis;
     if (!synth) return res();
-    synth.cancel();
+    if (synth.speaking || synth.pending) synth.cancel();
     const u = new SpeechSynthesisUtterance(text);
     u.lang = 'en-US'; u.rate = rate;
     if (!voice) voice = pickVoice();
@@ -108,4 +106,4 @@ export function speak(text, rate = 0.9) {
     synth.speak(u);
   });
 }
-export function stopSpeak() { try { window.speechSynthesis?.cancel(); } catch (e) { /* bỏ qua */ } }
+export function stopSpeak() { try { const s = window.speechSynthesis; if (s?.speaking || s?.pending) s.cancel(); } catch (e) { /* bỏ qua */ } }

@@ -2,15 +2,14 @@ import { $, h } from './dom.js';
 import { loadData } from './content.js';
 import { renderHome } from './home.js';
 import { startRound } from './round.js';
-import { cancelListen, releaseMic, stopSpeak, asrSupported, dbg } from './speech.js';
+import { cancelListen, stopSpeak, asrSupported, dbg } from './speech.js';
 
 const root = $('#app');
 const ctx = {
   data: null,
   session: { rounds: 0 },
   go(screen, arg) {
-    if (screen === 'home') releaseMic(); else cancelListen();
-    stopSpeak();
+    cancelListen(); stopSpeak();
     window.scrollTo(0, 0);
     if (screen === 'home') renderHome(root, ctx, arg);
     else startRound(root, ctx, arg);
@@ -29,7 +28,7 @@ const ctx = {
   } else if (!window.isSecureContext) {
     root.before(h('div', { class: 'banner' }, 'This page is not on HTTPS, so the microphone will be blocked.'));
   }
-  dbg(`Started ${new Date().toISOString().slice(0, 10)} · scoring v2, mic v3. ` + navigator.userAgent.slice(0, 80));
+  dbg(`Started ${new Date().toISOString().slice(0, 10)} · scoring v2, mic v4. ` + navigator.userAgent.slice(0, 80));
   ctx.go('home');
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     navigator.serviceWorker.register('sw.js').catch(() => { /* không sao */ });
