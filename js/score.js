@@ -21,18 +21,19 @@ export function setHomophones(map) {
 const same = (target, heard) => target === heard || !!homo[target]?.has(heard);
 const tokens = s => norm(s).split(' ').filter(Boolean).map(flat);
 
-/** alts: [{text, conf}] từ nhận dạng. Đúng nếu BẤT KỲ cách nghe nào chứa từ mục tiêu. */
-export function matchWord(target, alts, confuser) {
+/**
+ * Chấm từ đơn. alts: [{text, conf}].
+ * Đạt khi từ mục tiêu là kết quả đầu tiên, hoặc có độ tin cậy ít nhất NEAR_TOP so với kết quả cao nhất.
+ * (vd "tank 58% | thank 2%" → không đạt; "learn 16% | loan 16%" → đạt)
+ */
+const NEAR_TOP = 0.6;
+export function matchWord(target, alts) {
   const t = flat(norm(target));
-  const heard = alts.map(a => tokens(a.text));
-  const top = alts[0] ? norm(alts[0].text) : '';
-  if (heard.some(ws => ws.some(w => same(t, w)))) return { ok: true, heard: top || t, confused: null };
-  let confused = null;
-  if (confuser) {
-    const c = flat(norm(confuser));
-    if (heard.some(ws => ws.includes(c))) confused = confuser;
-  }
-  return { ok: false, heard: top, confused };
+  const hit = a => tokens(a.text).some(w => same(t, w));
+  const max = Math.max(0, ...alts.map(a => a.conf || 0));
+  const ok = alts.some((a, i) => hit(a) && (i === 0 || (a.conf || 0) >= NEAR_TOP * max));
+  const other = alts.find(a => !hit(a));
+  return { ok, heard: ok ? t : other ? norm(other.text) : '' };
 }
 
 function lcsHits(T, H) {

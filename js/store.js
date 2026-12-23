@@ -1,6 +1,6 @@
 // Tiến độ lưu trong localStorage của trình duyệt (không gửi đi đâu).
 const KEY = 'pronounce.v1';
-const blank = () => ({ sounds: {}, history: [], saved: [], rounds: 0 });
+const blank = () => ({ sounds: {}, history: [], saved: [], rounds: 0, seen: {} });
 let data = blank();
 try { data = { ...blank(), ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) { /* dữ liệu hỏng → bắt đầu lại */ }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { /* bỏ qua */ } };
@@ -14,6 +14,13 @@ export const store = {
     s.h.push(ok ? 1 : 0);
     s.h = s.h.slice(-10);
     if (kind === 'echo') s.miss = !ok;
+    save();
+  },
+  /** Thứ tự luyện gần nhất của từng mục: -1 = chưa luyện, số lớn = mới luyện. */
+  lastSeen: (id, kind, key) => (data.seen[id + ':' + kind] || []).indexOf(key),
+  markSeen(id, kind, key) {
+    const k = id + ':' + kind;
+    data.seen[k] = [...(data.seen[k] || []).filter(x => x !== key), key];
     save();
   },
   pushScore(score) {
@@ -30,5 +37,5 @@ export const store = {
     save();
     return i < 0;
   },
-  reset() { data = { ...blank(), saved: data.saved }; save(); } // giữ các câu đã lưu,
+  reset() { data = { ...blank(), saved: data.saved, seen: data.seen }; save(); } // giữ câu đã lưu và lịch sử chống lặp,
 };

@@ -16,14 +16,21 @@
       ["about", "əˈbaʊt", "về, khoảng", "b"],
       ["job", "dʒɑːb", "công việc", "b"],
       ["because", "bɪˈkɔːz", "bởi vì", "b"],
-      ["library", "ˈlaɪbrɛri", "thư viện", "b"]
+      ["library", "ˈlaɪbrɛri", "thư viện", "b"],
+      ["able", "ˈeɪbəl", "có thể", "b"],
+      ["buy", "baɪ", "mua", "b"],
+      ["problem", "ˈprɑːbləm", "vấn đề", "b"],
+      ["club", "klʌb", "câu lạc bộ", "b"]
     ],
     "sents": [
       ["The baby is sleeping on the bed.", "Em bé đang ngủ trên giường.",["baby", "bed"]],
       ["My brother bought a beautiful blue bike.", "Anh trai tôi đã mua một chiếc xe đạp màu xanh rất đẹp.",["brother", "bought", "beautiful", "blue", "bike"]],
       ["The bus to the bank leaves at eight.", "Xe buýt đến ngân hàng khởi hành lúc tám giờ.",["bus", "bank"]],
       ["Could you bring the bill, please?", "Bạn mang hóa đơn đến giúp tôi được không?",["bring", "bill"]],
-      ["Bob has a big book about birds.", "Bob có một cuốn sách lớn về các loài chim.",["bob", "big", "book", "about", "birds"]]
+      ["Bob has a big book about birds.", "Bob có một cuốn sách lớn về các loài chim.",["big", "book", "about", "birds"]],
+      ["The job is bigger than before.", "Công việc lớn hơn trước.",["job", "bigger", "before"]],
+      ["I bought bread and butter.", "Tôi đã mua bánh mì và bơ.",["bought", "bread", "butter"]],
+      ["Grab a cab to the club.", "Bắt taxi đến câu lạc bộ đi.",["grab", "cab", "club"]]
     ]
   },
   "t": {
@@ -43,14 +50,21 @@
       ["text", "tɛkst", "tin nhắn", "t"],
       ["start", "stɑːrt", "bắt đầu", "t"],
       ["street", "striːt", "đường phố", "t"],
-      ["point", "pɔɪnt", "điểm, chỉ", "t"]
+      ["point", "pɔɪnt", "điểm, chỉ", "t"],
+      ["water", "ˈwɔːtɚ", "nước", "t"],
+      ["best", "bɛst", "tốt nhất", "t"],
+      ["light", "laɪt", "ánh sáng", "t"],
+      ["next", "nɛkst", "tiếp theo", "t"]
     ],
     "sents": [
-      ["Tom took ten tickets to the theater.", "Tom đã lấy mười tấm vé đến rạp hát.",["tom", "took", "ten", "tickets", "theater"]],
+      ["Tom took ten tickets to the theater.", "Tom đã lấy mười tấm vé đến rạp hát.",["took", "ten", "tickets", "theater"]],
       ["I'll text you after the test.", "Tôi sẽ nhắn tin cho bạn sau bài kiểm tra.",["text", "after", "test"]],
       ["The train starts at twenty to two.", "Chuyến tàu khởi hành lúc hai giờ kém hai mươi.",["train", "starts", "twenty", "two"]],
-      ["Don't forget to tell Tim about the trip.", "Đừng quên kể với Tim về chuyến đi.",["don't", "forget", "tell", "tim", "about", "trip"]],
-      ["It's too hot to stay outside.", "Trời nóng quá không ở ngoài được.",["too", "hot", "stay", "outside"]]
+      ["Don't forget to tell Tim about the trip.", "Đừng quên kể với Tim về chuyến đi.",["don't", "forget", "tell", "about", "trip"]],
+      ["It's too hot to stay outside.", "Trời nóng quá không ở ngoài được.",["too", "hot", "stay", "outside"]],
+      ["The next bus is late.", "Chuyến xe buýt tiếp theo bị trễ.",["next", "late"]],
+      ["Wait at the front gate.", "Đợi ở cổng trước nhé.",["wait", "front", "gate"]],
+      ["She lost her best hat.", "Cô ấy làm mất chiếc mũ đẹp nhất.",["lost", "best", "hat"]]
     ]
   },
   "v": {
@@ -70,14 +84,21 @@
       ["voice", "vɔɪs", "giọng nói", "v"],
       ["visit", "ˈvɪzɪt", "thăm", "v"],
       ["give", "ɡɪv", "cho, đưa", "v"],
-      ["travel", "ˈtrævəl", "du lịch", "v"]
+      ["travel", "ˈtrævəl", "du lịch", "v"],
+      ["love", "lʌv", "yêu", "v"],
+      ["seven", "ˈsɛvən", "bảy", "v"],
+      ["over", "ˈoʊvɚ", "qua, trên", "v"],
+      ["drive", "draɪv", "lái xe", "v"]
     ],
     "sents": [
       ["We have to leave very early.", "Chúng ta phải rời đi rất sớm.",["have", "leave", "very"]],
-      ["Eve visits Vietnam every November.", "Eve thăm Việt Nam vào mỗi tháng Mười Một.",["eve", "visits", "vietnam", "every", "november"]],
+      ["Eve visits Vietnam every November.", "Eve thăm Việt Nam vào mỗi tháng Mười Một.",["visits", "vietnam", "every", "november"]],
       ["I've never driven a van.", "Tôi chưa bao giờ lái xe tải nhỏ.",["never", "driven", "van"]],
       ["Please give me five more minutes.", "Làm ơn cho tôi thêm năm phút nữa.",["give", "five"]],
-      ["The view from the river was lovely.", "Cảnh nhìn từ bờ sông thật đáng yêu.",["view", "river", "lovely"]]
+      ["The view from the river was lovely.", "Cảnh nhìn từ bờ sông thật đáng yêu.",["view", "river", "lovely"]],
+      ["I love driving over the river.", "Tôi thích lái xe qua sông.",["love", "driving", "over", "river"]],
+      ["They arrived at seven.", "Họ đến lúc bảy giờ.",["arrived", "seven"]],
+      ["Every visitor loved the view.", "Mọi du khách đều thích khung cảnh.",["every", "visitor", "loved", "view"]]
     ]
   },
   "f": {
@@ -97,14 +118,21 @@
       ["before", "bɪˈfɔːr", "trước khi", "f"],
       ["laugh", "læf", "cười", "gh"],
       ["different", "ˈdɪfrənt", "khác biệt", "ff"],
-      ["enough", "ɪˈnʌf", "đủ", "gh"]
+      ["enough", "ɪˈnʌf", "đủ", "gh"],
+      ["life", "laɪf", "cuộc sống", "f"],
+      ["first", "fɝːst", "đầu tiên", "f"],
+      ["leaf", "liːf", "chiếc lá", "f"],
+      ["careful", "ˈkɛrfəl", "cẩn thận", "f"]
     ],
     "sents": [
       ["My family left the office before four.", "Gia đình tôi rời văn phòng trước bốn giờ.",["family", "left", "office", "before", "four"]],
-      ["Fred forgot his phone at the café.", "Fred đã quên điện thoại ở quán cà phê.",["fred", "forgot", "phone", "cafe"]],
+      ["Fred forgot his phone at the café.", "Fred đã quên điện thoại ở quán cà phê.",["forgot", "phone", "cafe"]],
       ["That was a fun and fantastic festival.", "Đó là một lễ hội vui và tuyệt vời.",["fun", "fantastic", "festival"]],
       ["Four friends found a field full of flowers.", "Bốn người bạn tìm thấy một cánh đồng đầy hoa.",["four", "friends", "found", "field", "full", "flowers"]],
-      ["I feel fine, thanks for asking.", "Tôi thấy khỏe, cảm ơn bạn đã hỏi.",["feel", "fine"]]
+      ["I feel fine, thanks for asking.", "Tôi thấy khỏe, cảm ơn bạn đã hỏi.",["feel", "fine"]],
+      ["The first half was awful.", "Nửa đầu thật tệ.",["first", "half", "awful"]],
+      ["Be careful with that knife.", "Cẩn thận với con dao đó.",["careful", "knife"]],
+      ["I prefer fish for breakfast.", "Tôi thích ăn cá vào bữa sáng.",["prefer", "fish", "breakfast"]]
     ]
   },
   "n": {
@@ -124,14 +152,21 @@
       ["moon", "muːn", "mặt trăng", "n"],
       ["online", "ˈɑːnlaɪn", "trực tuyến", "n"],
       ["learn", "lɝːn", "học", "n"],
-      ["clean", "kliːn", "sạch, dọn", "n"]
+      ["clean", "kliːn", "sạch, dọn", "n"],
+      ["ten", "tɛn", "mười", "n"],
+      ["phone", "foʊn", "điện thoại", "n"],
+      ["green", "ɡriːn", "màu xanh lá", "n"],
+      ["sun", "sʌn", "mặt trời", "n"]
     ],
     "sents": [
       ["I need a new phone number.", "Tôi cần một số điện thoại mới.",["need", "new", "phone", "number"]],
-      ["Nina went online at nine at night.", "Nina lên mạng lúc chín giờ tối.",["nina", "went", "online", "nine", "night"]],
-      ["Nobody knows when the next train comes.", "Không ai biết chuyến tàu tiếp theo khi nào đến.",["nobody", "knows", "when", "next", "train"]],
+      ["Nina went online at nine at night.", "Nina lên mạng lúc chín giờ tối.",["went", "online", "nine", "night"]],
+      ["Nobody knows when the next train comes.", "Không ai biết chuyến tàu tiếp theo khi nào đến.",["nobody", "knows", "next", "train"]],
       ["He wants to learn how to cook noodles.", "Anh ấy muốn học cách nấu mì.",["wants", "learn", "noodles"]],
-      ["The sun is not too strong in November.", "Mặt trời không quá gay gắt vào tháng Mười Một.",["sun", "november"]]
+      ["The sun is not too strong in November.", "Mặt trời không quá gay gắt vào tháng Mười Một.",["sun", "november"]],
+      ["The green train is on time.", "Chuyến tàu xanh đến đúng giờ.",["green", "train"]],
+      ["I can't open this wine.", "Tôi không mở được chai rượu này.",["can't", "open", "wine"]],
+      ["Ten men ran down the lane.", "Mười người đàn ông chạy dọc con đường nhỏ.",["ten", "men", "ran", "down", "lane"]]
     ]
   },
   "θ": {
@@ -141,7 +176,9 @@
       ["thank", "tank", "cảm ơn", "bể chứa"],
       ["three", "tree", "ba", "cái cây"],
       ["thin", "tin", "mỏng", "thiếc"],
-      ["mouth", "mouse", "miệng", "con chuột"]
+      ["mouth", "mouse", "miệng", "con chuột"],
+      ["path", "pass", "đường mòn", "vượt qua"],
+      ["thigh", "tie", "bắp đùi", "cà vạt"]
     ],
     "words": [
       ["think", "θɪŋk", "nghĩ", "th"],
@@ -151,14 +188,27 @@
       ["birthday", "ˈbɝːθdeɪ", "sinh nhật", "th"],
       ["healthy", "ˈhɛlθi", "khỏe mạnh", "th"],
       ["nothing", "ˈnʌθɪŋ", "không gì cả", "th"],
-      ["both", "boʊθ", "cả hai", "th"]
+      ["both", "boʊθ", "cả hai", "th"],
+      ["thing", "θɪŋ", "đồ vật, điều", "th"],
+      ["thin", "θɪn", "mỏng, gầy", "th"],
+      ["thirsty", "ˈθɝːsti", "khát nước", "th"],
+      ["Thursday", "ˈθɝːzdeɪ", "thứ Năm", "th"],
+      ["thumb", "θʌm", "ngón cái", "th"],
+      ["mouth", "maʊθ", "miệng", "th"],
+      ["bath", "bæθ", "bồn tắm", "th"],
+      ["north", "nɔːrθ", "phía bắc", "th"]
     ],
     "sents": [
       ["Thank you for thinking of me.", "Cảm ơn bạn đã nghĩ đến tôi.",["thank", "thinking"]],
       ["I thought Thursday would be fine.", "Tôi nghĩ thứ Năm sẽ ổn.",["thought", "thursday"]],
       ["We have three months left.", "Chúng ta còn ba tháng.",["three", "months"]],
       ["Both my brothers love healthy food.", "Cả hai anh trai tôi đều thích đồ ăn lành mạnh.",["both", "healthy"]],
-      ["Nothing is worth more than your health.", "Không gì đáng giá hơn sức khỏe của bạn.",["nothing", "worth", "health"]]
+      ["Nothing is worth more than your health.", "Không gì đáng giá hơn sức khỏe của bạn.",["nothing", "worth", "health"]],
+      ["I think the ice is too thin.", "Tôi nghĩ lớp băng quá mỏng.",["think", "thin"]],
+      ["She was thirsty after her bath.", "Cô ấy khát nước sau khi tắm.",["thirsty", "bath"]],
+      ["Three things went wrong on Thursday.", "Ba việc đã hỏng vào thứ Năm.",["three", "things", "thursday"]],
+      ["I hurt my thumb last month.", "Tháng trước tôi bị đau ngón cái.",["thumb", "month"]],
+      ["Thank you both for the birthday cake.", "Cảm ơn hai bạn vì bánh sinh nhật.",["thank", "both", "birthday"]]
     ]
   },
   "ð": {
@@ -178,14 +228,21 @@
       ["weather", "ˈwɛðɚ", "thời tiết", "th"],
       ["other", "ˈʌðɚ", "khác", "th"],
       ["brother", "ˈbrʌðɚ", "anh, em trai", "th"],
-      ["breathe", "briːð", "thở", "th"]
+      ["breathe", "briːð", "thở", "th"],
+      ["father", "ˈfɑːðɚ", "bố", "th"],
+      ["these", "ðiːz", "những cái này", "th"],
+      ["there", "ðɛr", "ở đó", "th"],
+      ["clothes", "kloʊðz", "quần áo", "th"]
     ],
     "sents": [
       ["My mother and father live together.", "Mẹ và bố tôi sống cùng nhau.",["mother", "father", "together"]],
       ["That weather is rather bad.", "Thời tiết đó khá xấu.",["that", "weather", "rather"]],
       ["I'd rather stay with them than go there.", "Tôi thà ở lại với họ còn hơn đến đó.",["rather", "with", "them", "than", "there"]],
       ["This is the other brother I told you about.", "Đây là người anh còn lại tôi đã kể với bạn.",["this", "other", "brother"]],
-      ["Breathe in slowly, then breathe out.", "Hít vào chậm rãi, rồi thở ra.",["breathe", "then"]]
+      ["Breathe in slowly, then breathe out.", "Hít vào chậm rãi, rồi thở ra.",["breathe", "then"]],
+      ["These clothes are for my father.", "Quần áo này là cho bố tôi.",["these", "clothes", "father"]],
+      ["They went there together.", "Họ đã đến đó cùng nhau.",["they", "there", "together"]],
+      ["I'd like another one of those.", "Tôi muốn thêm một cái như vậy.",["another", "those"]]
     ]
   },
   "ʃ": {
@@ -195,7 +252,9 @@
       ["sheet", "seat", "tờ giấy", "chỗ ngồi"],
       ["shy", "sigh", "nhút nhát", "thở dài"],
       ["show", "so", "cho xem", "vì vậy"],
-      ["wash", "watch", "rửa", "đồng hồ, xem"]
+      ["wash", "watch", "rửa", "đồng hồ, xem"],
+      ["cash", "catch", "tiền mặt", "bắt lấy"],
+      ["shine", "sign", "tỏa sáng", "ký tên"]
     ],
     "words": [
       ["she", "ʃiː", "cô ấy", "sh"],
@@ -205,14 +264,25 @@
       ["nation", "ˈneɪʃən", "quốc gia", "ti"],
       ["special", "ˈspɛʃəl", "đặc biệt", "ci"],
       ["wash", "wɑːʃ", "rửa", "sh"],
-      ["finish", "ˈfɪnɪʃ", "hoàn thành", "sh"]
+      ["finish", "ˈfɪnɪʃ", "hoàn thành", "sh"],
+      ["English", "ˈɪŋɡlɪʃ", "tiếng Anh", "sh"],
+      ["dish", "dɪʃ", "cái đĩa, món ăn", "sh"],
+      ["push", "pʊʃ", "đẩy", "sh"],
+      ["cash", "kæʃ", "tiền mặt", "sh"],
+      ["fresh", "frɛʃ", "tươi", "sh"],
+      ["shoes", "ʃuːz", "đôi giày", "sh"]
     ],
     "sents": [
-      ["She wished she could show us the shore.", "Cô ấy ước có thể cho chúng tôi xem bờ biển.",["she", "wished", "show", "shore"]],
-      ["Sharon should wash the dishes.", "Sharon nên rửa bát đĩa.",["sharon", "should", "wash", "dishes"]],
+      ["She wished she could show us the shore.", "Cô ấy ước có thể cho chúng tôi xem bờ biển.",["wished", "show", "shore"]],
+      ["Sharon should wash the dishes.", "Sharon nên rửa bát đĩa.",["should", "wash", "dishes"]],
       ["Our special show finishes at eleven.", "Chương trình đặc biệt của chúng tôi kết thúc lúc mười một giờ.",["special", "show", "finishes"]],
       ["It's a shame the shop is closed.", "Thật tiếc là cửa hàng đóng cửa.",["shame", "shop"]],
-      ["Shall we share a fresh fish dish?", "Mình cùng chia một đĩa cá tươi nhé?",["shall", "share", "fresh", "fish", "dish"]]
+      ["I finished washing the dishes.", "Tôi đã rửa bát xong.",["finished", "washing", "dishes"]],
+      ["You can pay cash at the shop.", "Bạn có thể trả tiền mặt ở cửa hàng.",["cash", "shop"]],
+      ["This fish is very fresh.", "Con cá này rất tươi.",["fish", "fresh"]],
+      ["The chef speaks good English.", "Đầu bếp nói tiếng Anh tốt.",["chef", "english"]],
+      ["I wish my shoes were cheaper.", "Ước gì đôi giày của tôi rẻ hơn.",["wish", "shoes"]],
+      ["Shall we share this fish?", "Mình cùng chia con cá này nhé?",["shall", "share", "fish"]]
     ]
   },
   "r": {
@@ -232,14 +302,21 @@
       ["library", "ˈlaɪbrɛri", "thư viện", "r"],
       ["remember", "rɪˈmɛmbɚ", "nhớ", "r"],
       ["wrong", "rɔːŋ", "sai", "wr"],
-      ["correct", "kəˈrɛkt", "đúng, chính xác", "rr"]
+      ["correct", "kəˈrɛkt", "đúng, chính xác", "rr"],
+      ["ready", "ˈrɛdi", "sẵn sàng", "r"],
+      ["very", "ˈvɛri", "rất", "r"],
+      ["room", "ruːm", "căn phòng", "r"],
+      ["story", "ˈstɔːri", "câu chuyện", "r"]
     ],
     "sents": [
-      ["Rachel really wants to rent a red car.", "Rachel thực sự muốn thuê một chiếc xe màu đỏ.",["rachel", "really", "rent", "red"]],
+      ["Rachel really wants to rent a red car.", "Rachel thực sự muốn thuê một chiếc xe màu đỏ.",["really", "rent", "red"]],
       ["Remember to read the right recipe.", "Nhớ đọc đúng công thức nấu ăn.",["remember", "read", "right", "recipe"]],
       ["I'm sorry, I wrote the wrong number.", "Xin lỗi, tôi đã viết sai số.",["sorry", "wrote", "wrong"]],
       ["A rainbow appeared after the rain.", "Một cầu vồng xuất hiện sau cơn mưa.",["rainbow", "rain"]],
-      ["Robert ran around the park three times.", "Robert đã chạy quanh công viên ba lần.",["robert", "ran", "three"]]
+      ["Robert ran around the park three times.", "Robert đã chạy quanh công viên ba lần.",["ran", "three"]],
+      ["The room is ready for rent.", "Căn phòng đã sẵn sàng cho thuê.",["room", "ready", "rent"]],
+      ["I read a great story.", "Tôi đã đọc một câu chuyện hay.",["read", "great", "story"]],
+      ["Drive around the red truck.", "Lái vòng qua chiếc xe tải đỏ.",["drive", "red", "truck"]]
     ]
   },
   "l": {
@@ -259,14 +336,426 @@
       ["million", "ˈmɪljən", "một triệu", "ll"],
       ["small", "smɔːl", "nhỏ", "ll"],
       ["people", "ˈpiːpəl", "mọi người", "l"],
-      ["feel", "fiːl", "cảm thấy", "l"]
+      ["feel", "fiːl", "cảm thấy", "l"],
+      ["early", "ˈɝːli", "sớm", "l"],
+      ["help", "hɛlp", "giúp đỡ", "l"],
+      ["call", "kɔːl", "gọi", "ll"],
+      ["little", "ˈlɪtəl", "nhỏ, một ít", "l"]
     ],
     "sents": [
       ["Please leave a little light on.", "Làm ơn để lại chút đèn sáng.",["please", "leave", "little", "light"]],
-      ["Lucy is learning to play the guitar.", "Lucy đang học chơi đàn ghi-ta.",["lucy", "learning", "play"]],
+      ["Lucy is learning to play the guitar.", "Lucy đang học chơi đàn ghi-ta.",["learning", "play"]],
       ["I'll call you late tomorrow evening.", "Tôi sẽ gọi cho bạn vào tối muộn ngày mai.",["call", "late"]],
       ["The yellow lemon fell from the table.", "Quả chanh vàng rơi khỏi bàn.",["yellow", "lemon", "fell", "table"]],
-      ["Let's walk along the lake before lunch.", "Mình đi dạo dọc bờ hồ trước bữa trưa nhé.",["let's", "along", "lake", "lunch"]]
+      ["Let's walk along the lake before lunch.", "Mình đi dạo dọc bờ hồ trước bữa trưa nhé.",["let's", "along", "lake", "lunch"]],
+      ["Call me a little later.", "Lát nữa gọi cho tôi nhé.",["call", "little", "later"]],
+      ["The school is really small.", "Ngôi trường thật sự nhỏ.",["school", "really", "small"]],
+      ["I'd love a glass of lemonade.", "Tôi muốn một ly nước chanh.",["love", "glass", "lemonade"]]
+    ]
+  },
+  "ɪ": {
+    "eg": "ship · big",
+    "pairs": [
+      ["ship", "sheep", "con tàu", "con cừu"],
+      ["sit", "seat", "ngồi", "chỗ ngồi"],
+      ["rich", "reach", "giàu", "với tới"],
+      ["fill", "feel", "làm đầy", "cảm thấy"],
+      ["chip", "cheap", "khoai tây lát", "rẻ"],
+      ["bit", "beat", "một chút", "đánh bại"],
+      ["hit", "heat", "đánh trúng", "hơi nóng"]
+    ],
+    "words": [
+      ["big", "bɪɡ", "to, lớn", "i"],
+      ["listen", "ˈlɪsən", "lắng nghe", "i"],
+      ["minute", "ˈmɪnɪt", "phút", "i"],
+      ["quick", "kwɪk", "nhanh", "i"],
+      ["finish", "ˈfɪnɪʃ", "hoàn thành", "i"],
+      ["city", "ˈsɪti", "thành phố", "i"],
+      ["window", "ˈwɪndoʊ", "cửa sổ", "i"],
+      ["sister", "ˈsɪstɚ", "chị, em gái", "i"],
+      ["kitchen", "ˈkɪtʃən", "nhà bếp", "i"],
+      ["busy", "ˈbɪzi", "bận rộn", "u"]
+    ],
+    "sents": [
+      ["This city is big and busy.", "Thành phố này lớn và nhộn nhịp.",["city", "big", "busy"]],
+      ["My sister is in the kitchen.", "Chị tôi đang ở trong bếp.",["sister", "kitchen"]],
+      ["Give me a minute to finish this.", "Cho tôi một phút để làm xong việc này.",["give", "minute", "finish"]],
+      ["He lives in a big building.", "Anh ấy sống trong một tòa nhà lớn.",["lives", "big", "building"]],
+      ["I drink a little milk with dinner.", "Tôi uống một ít sữa trong bữa tối.",["drink", "little", "milk", "dinner"]],
+      ["The children still live with him.", "Bọn trẻ vẫn sống cùng anh ấy.",["children", "still"]],
+      ["Did you win the ticket?", "Bạn có trúng tấm vé đó không?",["win", "ticket"]],
+      ["It will be quick and simple.", "Việc đó sẽ nhanh và đơn giản thôi.",["quick", "simple"]]
+    ]
+  },
+  "i": {
+    "eg": "sheep · need",
+    "pairs": [
+      ["sheep", "ship", "con cừu", "con tàu"],
+      ["seat", "sit", "chỗ ngồi", "ngồi"],
+      ["reach", "rich", "với tới", "giàu"],
+      ["feel", "fill", "cảm thấy", "làm đầy"],
+      ["cheap", "chip", "rẻ", "khoai tây lát"],
+      ["beat", "bit", "đánh bại", "một chút"],
+      ["heat", "hit", "hơi nóng", "đánh trúng"]
+    ],
+    "words": [
+      ["need", "niːd", "cần", "ee"],
+      ["people", "ˈpiːpəl", "mọi người", "eo"],
+      ["week", "wiːk", "tuần", "ee"],
+      ["easy", "ˈiːzi", "dễ", "ea"],
+      ["meeting", "ˈmiːtɪŋ", "cuộc họp", "ee"],
+      ["sleep", "sliːp", "ngủ", "ee"],
+      ["teacher", "ˈtiːtʃɚ", "giáo viên", "ea"],
+      ["green", "ɡriːn", "màu xanh lá", "ee"],
+      ["believe", "bɪˈliːv", "tin tưởng", "ie"],
+      ["agree", "əˈɡriː", "đồng ý", "ee"]
+    ],
+    "sents": [
+      ["I need to sleep more this week.", "Tuần này tôi cần ngủ nhiều hơn.",["need", "sleep", "week"]],
+      ["Please keep the street clean.", "Làm ơn giữ đường phố sạch sẽ.",["please", "keep", "street", "clean"]],
+      ["We ate a cheap meal at the beach.", "Chúng tôi ăn một bữa rẻ ở bãi biển.",["cheap", "meal", "beach"]],
+      ["The teacher is reading by the sea.", "Giáo viên đang đọc sách bên bờ biển.",["teacher", "reading", "sea"]],
+      ["I feel tired this evening.", "Tối nay tôi thấy mệt.",["feel", "evening"]],
+      ["Did you see the green leaves?", "Bạn có thấy những chiếc lá xanh không?",["see", "green", "leaves"]],
+      ["The meeting is at three.", "Cuộc họp diễn ra lúc ba giờ.",["meeting", "three"]],
+      ["It's easy to please these people.", "Làm hài lòng những người này thật dễ.",["easy", "please", "these", "people"]]
+    ]
+  },
+  "ɛ": {
+    "eg": "bed · many",
+    "pairs": [
+      ["bed", "bad", "cái giường", "tệ"],
+      ["pen", "pan", "cây bút", "cái chảo"],
+      ["men", "man", "những người đàn ông", "người đàn ông"],
+      ["said", "sad", "đã nói", "buồn"],
+      ["guess", "gas", "đoán", "khí, xăng"],
+      ["left", "laughed", "bên trái", "đã cười"],
+      ["send", "sand", "gửi", "cát"]
+    ],
+    "words": [
+      ["many", "ˈmɛni", "nhiều", "a"],
+      ["friend", "frɛnd", "bạn bè", "ie"],
+      ["bread", "brɛd", "bánh mì", "ea"],
+      ["help", "hɛlp", "giúp đỡ", "e"],
+      ["egg", "ɛɡ", "quả trứng", "e"],
+      ["ready", "ˈrɛdi", "sẵn sàng", "ea"],
+      ["better", "ˈbɛtɚ", "tốt hơn", "e"],
+      ["seven", "ˈsɛvən", "bảy", "e"],
+      ["head", "hɛd", "cái đầu", "ea"],
+      ["again", "əˈɡɛn", "lại, lần nữa", "ai"]
+    ],
+    "sents": [
+      ["My best friend left yesterday.", "Bạn thân nhất của tôi đã đi hôm qua.",["best", "friend", "left", "yesterday"]],
+      ["Let me help you get dressed.", "Để tôi giúp bạn mặc đồ.",["let", "help", "get", "dressed"]],
+      ["Are you ready for the test?", "Bạn sẵn sàng cho bài kiểm tra chưa?",["ready", "test"]],
+      ["I went to bed at ten.", "Tôi đi ngủ lúc mười giờ.",["went", "bed", "ten"]],
+      ["She said the weather was better.", "Cô ấy nói thời tiết đã khá hơn.",["said", "weather", "better"]],
+      ["There are many red pens on the desk.", "Có nhiều cây bút đỏ trên bàn.",["many", "red", "pens", "desk"]],
+      ["Tell them to send the letter.", "Bảo họ gửi lá thư đi.",["tell", "send", "letter"]],
+      ["We spent seven days in Mexico.", "Chúng tôi đã ở Mexico bảy ngày.",["spent", "seven", "mexico"]]
+    ]
+  },
+  "æ": {
+    "eg": "bad · happy",
+    "pairs": [
+      ["bad", "bed", "tệ", "cái giường"],
+      ["pan", "pen", "cái chảo", "cây bút"],
+      ["man", "men", "người đàn ông", "những người đàn ông"],
+      ["sad", "said", "buồn", "đã nói"],
+      ["gas", "guess", "khí, xăng", "đoán"],
+      ["sand", "send", "cát", "gửi"],
+      ["bag", "beg", "cái túi", "van xin"]
+    ],
+    "words": [
+      ["happy", "ˈhæpi", "vui vẻ", "a"],
+      ["family", "ˈfæməli", "gia đình", "a"],
+      ["apple", "ˈæpəl", "quả táo", "a"],
+      ["travel", "ˈtrævəl", "du lịch", "a"],
+      ["black", "blæk", "màu đen", "a"],
+      ["hand", "hænd", "bàn tay", "a"],
+      ["answer", "ˈænsɚ", "câu trả lời", "a"],
+      ["thanks", "θæŋks", "cảm ơn", "a"],
+      ["camera", "ˈkæmərə", "máy ảnh", "a"],
+      ["exactly", "ɪɡˈzæktli", "chính xác", "a"]
+    ],
+    "sents": [
+      ["The man had a black bag.", "Người đàn ông có một chiếc túi đen.",["man", "black", "bag"]],
+      ["I'm happy with my family.", "Tôi hạnh phúc bên gia đình.",["happy", "family"]],
+      ["Grab my hat and jacket.", "Lấy giúp tôi mũ và áo khoác.",["grab", "hat", "jacket"]],
+      ["The cat sat on the mat.", "Con mèo ngồi trên tấm thảm.",["cat", "sat", "mat"]],
+      ["Dad is standing at the back.", "Bố đang đứng ở phía sau.",["dad", "standing", "back"]],
+      ["Can you hand me the camera?", "Bạn đưa tôi máy ảnh được không?",["hand", "camera"]],
+      ["That was a bad plan.", "Đó là một kế hoạch tồi.",["bad", "plan"]],
+      ["We ran to catch the last cab.", "Chúng tôi chạy để bắt chuyến taxi cuối.",["ran", "catch", "last", "cab"]]
+    ]
+  },
+  "ʊ": {
+    "eg": "good · full",
+    "pairs": [
+      ["full", "fool", "đầy", "kẻ ngốc"],
+      ["pull", "pool", "kéo", "hồ bơi"],
+      ["stood", "stewed", "đã đứng", "hầm nhừ"],
+      ["look", "luck", "nhìn", "may mắn"],
+      ["took", "tuck", "đã lấy", "nhét vào"],
+      ["book", "buck", "quyển sách", "đồng đô la"]
+    ],
+    "words": [
+      ["good", "ɡʊd", "tốt", "oo"],
+      ["book", "bʊk", "quyển sách", "oo"],
+      ["look", "lʊk", "nhìn", "oo"],
+      ["cook", "kʊk", "nấu ăn", "oo"],
+      ["foot", "fʊt", "bàn chân", "oo"],
+      ["sugar", "ˈʃʊɡɚ", "đường", "u"],
+      ["woman", "ˈwʊmən", "người phụ nữ", "o"],
+      ["could", "kʊd", "có thể", "ou"],
+      ["push", "pʊʃ", "đẩy", "u"],
+      ["cookie", "ˈkʊki", "bánh quy", "oo"]
+    ],
+    "sents": [
+      ["She took a good look at the book.", "Cô ấy nhìn kỹ quyển sách.",["took", "good", "look", "book"]],
+      ["You should put sugar in it.", "Bạn nên cho đường vào.",["should", "put", "sugar"]],
+      ["The cook stood in the kitchen.", "Người đầu bếp đứng trong bếp.",["cook", "stood"]],
+      ["Could you push the door?", "Bạn đẩy cửa giúp được không?",["could", "push"]],
+      ["I hurt my foot playing football.", "Tôi bị đau chân khi chơi bóng.",["foot", "football"]],
+      ["The woman pulled the cookies out.", "Người phụ nữ lấy bánh quy ra.",["woman", "pulled", "cookies"]],
+      ["This bag is full of books.", "Chiếc túi này đầy sách.",["full", "books"]],
+      ["Would you look at my notebook?", "Bạn xem giúp quyển vở của tôi được không?",["look", "notebook"]]
+    ]
+  },
+  "u": {
+    "eg": "food · blue",
+    "pairs": [
+      ["fool", "full", "kẻ ngốc", "đầy"],
+      ["pool", "pull", "hồ bơi", "kéo"],
+      ["suit", "soot", "bộ com-lê", "muội than"],
+      ["room", "rum", "căn phòng", "rượu rum"],
+      ["shoot", "shut", "bắn", "đóng lại"],
+      ["soon", "sun", "sớm", "mặt trời"]
+    ],
+    "words": [
+      ["food", "fuːd", "đồ ăn", "oo"],
+      ["blue", "bluː", "màu xanh dương", "ue"],
+      ["school", "skuːl", "trường học", "oo"],
+      ["music", "ˈmjuːzɪk", "âm nhạc", "u"],
+      ["move", "muːv", "di chuyển", "o"],
+      ["student", "ˈstuːdənt", "học sinh", "u"],
+      ["soon", "suːn", "sớm", "oo"],
+      ["group", "ɡruːp", "nhóm", "ou"],
+      ["juice", "dʒuːs", "nước ép", "ui"],
+      ["computer", "kəmˈpjuːtɚ", "máy tính", "u"]
+    ],
+    "sents": [
+      ["The food at school was cool.", "Đồ ăn ở trường rất tuyệt.",["food", "school", "cool"]],
+      ["I'll move to a new room soon.", "Tôi sẽ sớm chuyển sang phòng mới.",["move", "new", "room", "soon"]],
+      ["Two students lost their blue shoes.", "Hai học sinh làm mất đôi giày xanh.",["two", "students", "blue", "shoes"]],
+      ["Do you like fruit juice?", "Bạn có thích nước ép trái cây không?",["fruit", "juice"]],
+      ["The music group plays in June.", "Nhóm nhạc biểu diễn vào tháng Sáu.",["music", "group", "june"]],
+      ["The pool is closed until noon.", "Hồ bơi đóng cửa đến trưa.",["pool", "noon"]],
+      ["You can choose the blue suit.", "Bạn có thể chọn bộ com-lê xanh.",["choose", "blue", "suit"]],
+      ["I usually use my computer.", "Tôi thường dùng máy tính của mình.",["usually", "use", "computer"]]
+    ]
+  },
+  "s": {
+    "eg": "see · class",
+    "pairs": [
+      ["see", "she", "nhìn thấy", "cô ấy"],
+      ["sip", "zip", "nhấp một ngụm", "kéo khóa"],
+      ["price", "prize", "giá cả", "giải thưởng"],
+      ["ice", "eyes", "nước đá", "đôi mắt"],
+      ["sink", "think", "chìm", "nghĩ"],
+      ["sue", "zoo", "kiện", "sở thú"],
+      ["place", "plays", "nơi chốn", "chơi"]
+    ],
+    "words": [
+      ["sister", "ˈsɪstɚ", "chị, em gái", "s"],
+      ["class", "klæs", "lớp học", "ss"],
+      ["city", "ˈsɪti", "thành phố", "c"],
+      ["price", "praɪs", "giá cả", "c"],
+      ["house", "haʊs", "ngôi nhà", "s"],
+      ["restaurant", "ˈrɛstərɑːnt", "nhà hàng", "s"],
+      ["sometimes", "ˈsʌmtaɪmz", "thỉnh thoảng", "s"],
+      ["person", "ˈpɝːsən", "người", "s"],
+      ["yes", "jɛs", "vâng", "s"],
+      ["glasses", "ˈɡlæsɪz", "mắt kính", "ss"]
+    ],
+    "sents": [
+      ["My sister works across the street.", "Chị tôi làm việc bên kia đường.",["sister", "works", "across", "street"]],
+      ["This bus stops at six.", "Xe buýt này dừng lúc sáu giờ.",["bus", "stops", "six"]],
+      ["Let's sit outside the house.", "Mình ngồi ngoài nhà đi.",["let's", "sit", "outside", "house"]],
+      ["The price includes ice and soup.", "Giá đã gồm đá và súp.",["price", "ice", "soup"]],
+      ["I saw him at the bus station.", "Tôi thấy anh ấy ở bến xe buýt.",["saw", "bus", "station"]],
+      ["She sometimes sings in class.", "Cô ấy thỉnh thoảng hát trong lớp.",["sometimes", "sings", "class"]],
+      ["Yes, the soup is too salty.", "Vâng, món súp mặn quá.",["yes", "soup", "salty"]],
+      ["It costs less on Sunday.", "Vào Chủ nhật thì rẻ hơn.",["costs", "less", "sunday"]]
+    ]
+  },
+  "z": {
+    "eg": "zoo · easy",
+    "pairs": [
+      ["zip", "sip", "kéo khóa", "nhấp một ngụm"],
+      ["prize", "price", "giải thưởng", "giá cả"],
+      ["eyes", "ice", "đôi mắt", "nước đá"],
+      ["zoo", "sue", "sở thú", "kiện"],
+      ["plays", "place", "chơi", "nơi chốn"],
+      ["peas", "peace", "đậu Hà Lan", "hòa bình"],
+      ["rise", "rice", "tăng lên", "gạo"]
+    ],
+    "words": [
+      ["easy", "ˈiːzi", "dễ", "s"],
+      ["music", "ˈmjuːzɪk", "âm nhạc", "s"],
+      ["zero", "ˈzɪroʊ", "số không", "z"],
+      ["busy", "ˈbɪzi", "bận rộn", "s"],
+      ["please", "pliːz", "làm ơn", "s"],
+      ["always", "ˈɔːlweɪz", "luôn luôn", "s"],
+      ["visit", "ˈvɪzɪt", "thăm", "s"],
+      ["lazy", "ˈleɪzi", "lười", "z"],
+      ["because", "bɪˈkɔːz", "bởi vì", "s"],
+      ["reason", "ˈriːzən", "lý do", "s"]
+    ],
+    "sents": [
+      ["The zoo is always busy.", "Sở thú lúc nào cũng đông.",["zoo", "always", "busy"]],
+      ["Close your eyes, please.", "Làm ơn nhắm mắt lại.",["eyes", "please"]],
+      ["My cousin plays jazz music.", "Anh họ tôi chơi nhạc jazz.",["cousin", "plays", "jazz", "music"]],
+      ["He won a prize on Thursday.", "Anh ấy đoạt giải hôm thứ Năm.",["prize", "thursday"]],
+      ["These roses smell amazing.", "Những bông hồng này thơm tuyệt.",["these", "roses", "amazing"]],
+      ["It's easy to lose your keys.", "Rất dễ làm mất chìa khóa.",["easy", "lose", "keys"]],
+      ["The museum opens at nine.", "Bảo tàng mở cửa lúc chín giờ.",["museum", "opens"]],
+      ["She was too lazy to exercise.", "Cô ấy lười tập thể dục.",["lazy", "exercise"]]
+    ]
+  },
+  "tʃ": {
+    "eg": "chair · watch",
+    "pairs": [
+      ["cheap", "jeep", "rẻ", "xe jeep"],
+      ["chair", "share", "cái ghế", "chia sẻ"],
+      ["watch", "wash", "đồng hồ, xem", "rửa"],
+      ["chip", "ship", "khoai tây lát", "con tàu"],
+      ["catch", "cash", "bắt lấy", "tiền mặt"],
+      ["choke", "joke", "nghẹn", "trò đùa"],
+      ["rich", "ridge", "giàu", "sườn núi"]
+    ],
+    "words": [
+      ["chicken", "ˈtʃɪkɪn", "con gà, thịt gà", "ch"],
+      ["teacher", "ˈtiːtʃɚ", "giáo viên", "ch"],
+      ["kitchen", "ˈkɪtʃən", "nhà bếp", "tch"],
+      ["watch", "wɑːtʃ", "đồng hồ, xem", "tch"],
+      ["change", "tʃeɪndʒ", "thay đổi", "ch"],
+      ["question", "ˈkwɛstʃən", "câu hỏi", "ti"],
+      ["picture", "ˈpɪktʃɚ", "bức tranh", "tu"],
+      ["lunch", "lʌntʃ", "bữa trưa", "ch"],
+      ["cheese", "tʃiːz", "phô mai", "ch"],
+      ["much", "mʌtʃ", "nhiều", "ch"]
+    ],
+    "sents": [
+      ["The teacher changed the chair.", "Giáo viên đã đổi cái ghế.",["teacher", "changed", "chair"]],
+      ["I had chicken and cheese for lunch.", "Tôi ăn gà và phô mai vào bữa trưa.",["chicken", "cheese", "lunch"]],
+      ["Which church is near the beach?", "Nhà thờ nào ở gần bãi biển?",["which", "church", "beach"]],
+      ["Please watch the children in the kitchen.", "Làm ơn trông bọn trẻ trong bếp.",["watch", "children", "kitchen"]],
+      ["How much does this watch cost?", "Chiếc đồng hồ này giá bao nhiêu?",["much", "watch"]],
+      ["He reached for the chocolate.", "Anh ấy với tay lấy sô-cô-la.",["reached", "chocolate"]],
+      ["She checked each picture.", "Cô ấy kiểm tra từng bức ảnh.",["checked", "each", "picture"]],
+      ["The kitchen is much cleaner now.", "Nhà bếp giờ sạch hơn nhiều.",["kitchen", "much"]]
+    ]
+  },
+  "dʒ": {
+    "eg": "job · orange",
+    "pairs": [
+      ["jeep", "cheap", "xe jeep", "rẻ"],
+      ["joke", "choke", "trò đùa", "nghẹn"],
+      ["ridge", "rich", "sườn núi", "giàu"],
+      ["gin", "chin", "rượu gin", "cái cằm"],
+      ["jet", "yet", "máy bay phản lực", "vẫn chưa"],
+      ["badge", "batch", "huy hiệu", "một mẻ"]
+    ],
+    "words": [
+      ["job", "dʒɑːb", "công việc", "j"],
+      ["juice", "dʒuːs", "nước ép", "j"],
+      ["enjoy", "ɪnˈdʒɔɪ", "thích, tận hưởng", "j"],
+      ["orange", "ˈɔːrɪndʒ", "quả cam", "g"],
+      ["manager", "ˈmænɪdʒɚ", "người quản lý", "g"],
+      ["bridge", "brɪdʒ", "cây cầu", "dg"],
+      ["large", "lɑːrdʒ", "lớn", "g"],
+      ["project", "ˈprɑːdʒɛkt", "dự án", "j"],
+      ["message", "ˈmɛsɪdʒ", "tin nhắn", "g"],
+      ["college", "ˈkɑːlɪdʒ", "trường đại học", "g"]
+    ],
+    "sents": [
+      ["I really enjoy orange juice.", "Tôi rất thích nước cam.",["enjoy", "orange", "juice"]],
+      ["The manager has a large office.", "Người quản lý có văn phòng rộng.",["manager", "large"]],
+      ["Just send me a message.", "Cứ nhắn tin cho tôi.",["just", "message"]],
+      ["This project is a major challenge.", "Dự án này là một thử thách lớn.",["project", "major", "challenge"]],
+      ["The bridge was damaged in June.", "Cây cầu bị hư hại vào tháng Sáu.",["bridge", "damaged", "june"]],
+      ["He told a joke about his job.", "Anh ấy kể chuyện cười về công việc.",["joke", "job"]],
+      ["We jogged to the village.", "Chúng tôi chạy bộ đến ngôi làng.",["jogged", "village"]],
+      ["She left college at age twenty.", "Cô ấy rời đại học năm hai mươi tuổi.",["college", "age"]]
+    ]
+  },
+  "p": {
+    "eg": "pack · stop",
+    "pairs": [
+      ["pack", "back", "đóng gói", "lưng"],
+      ["pie", "buy", "bánh nướng", "mua"],
+      ["pay", "bay", "trả tiền", "vịnh"],
+      ["pig", "big", "con lợn", "to, lớn"],
+      ["cap", "cab", "mũ lưỡi trai", "xe taxi"],
+      ["rope", "robe", "dây thừng", "áo choàng"],
+      ["past", "fast", "quá khứ", "nhanh"]
+    ],
+    "words": [
+      ["people", "ˈpiːpəl", "mọi người", "p"],
+      ["paper", "ˈpeɪpɚ", "tờ giấy", "p"],
+      ["happy", "ˈhæpi", "vui vẻ", "pp"],
+      ["stop", "stɑːp", "dừng lại", "p"],
+      ["open", "ˈoʊpən", "mở", "p"],
+      ["apple", "ˈæpəl", "quả táo", "pp"],
+      ["keep", "kiːp", "giữ", "p"],
+      ["pretty", "ˈprɪti", "xinh đẹp", "p"],
+      ["sleep", "sliːp", "ngủ", "p"],
+      ["airport", "ˈɛrpɔːrt", "sân bay", "p"]
+    ],
+    "sents": [
+      ["Please pass me the pepper.", "Làm ơn đưa tôi lọ tiêu.",["please", "pass", "pepper"]],
+      ["The people at the airport helped us.", "Người ở sân bay đã giúp chúng tôi.",["people", "airport", "helped"]],
+      ["Stop and pick up the paper.", "Dừng lại và nhặt tờ giấy lên.",["stop", "pick", "up", "paper"]],
+      ["My parents planned a party.", "Bố mẹ tôi đã lên kế hoạch một bữa tiệc.",["parents", "planned", "party"]],
+      ["Keep the pen in your pocket.", "Giữ cây bút trong túi của bạn.",["keep", "pen", "pocket"]],
+      ["The shop opens at six.", "Cửa hàng mở cửa lúc sáu giờ.",["shop", "opens"]],
+      ["I paid for the apple pie.", "Tôi đã trả tiền bánh táo.",["paid", "apple", "pie"]],
+      ["Put the map on the top shelf.", "Đặt bản đồ lên kệ trên cùng.",["put", "map", "top"]]
+    ]
+  },
+  "k": {
+    "eg": "coat · back",
+    "pairs": [
+      ["coat", "goat", "áo khoác", "con dê"],
+      ["cold", "gold", "lạnh", "vàng"],
+      ["back", "bag", "lưng", "cái túi"],
+      ["pick", "pig", "chọn", "con lợn"],
+      ["class", "glass", "lớp học", "cái ly"],
+      ["lock", "log", "ổ khóa", "khúc gỗ"],
+      ["coast", "ghost", "bờ biển", "con ma"]
+    ],
+    "words": [
+      ["coffee", "ˈkɔːfi", "cà phê", "c"],
+      ["school", "skuːl", "trường học", "ch"],
+      ["market", "ˈmɑːrkɪt", "chợ", "k"],
+      ["talk", "tɔːk", "nói chuyện", "k"],
+      ["work", "wɝːk", "làm việc", "k"],
+      ["doctor", "ˈdɑːktɚ", "bác sĩ", "c"],
+      ["because", "bɪˈkɔːz", "bởi vì", "c"],
+      ["back", "bæk", "lưng, phía sau", "ck"],
+      ["ticket", "ˈtɪkɪt", "vé", "ck"],
+      ["kitchen", "ˈkɪtʃən", "nhà bếp", "k"]
+    ],
+    "sents": [
+      ["Can I take a break?", "Tôi nghỉ một lát được không?",["take", "break"]],
+      ["The cake is in the back of the car.", "Cái bánh ở phía sau xe.",["cake", "back", "car"]],
+      ["I like to cook after work.", "Tôi thích nấu ăn sau giờ làm.",["like", "cook", "work"]],
+      ["The doctor looked at my neck.", "Bác sĩ đã khám cổ của tôi.",["doctor", "looked", "neck"]],
+      ["Keep your ticket in your pocket.", "Giữ vé trong túi của bạn.",["keep", "ticket", "pocket"]],
+      ["The market is close to the school.", "Chợ ở gần trường học.",["market", "close", "school"]],
+      ["Call me back at six o'clock.", "Gọi lại cho tôi lúc sáu giờ.",["call", "back", "six", "o'clock"]],
+      ["She drinks black coffee.", "Cô ấy uống cà phê đen.",["drinks", "black", "coffee"]]
     ]
   }
 }

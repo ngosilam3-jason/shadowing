@@ -24,7 +24,9 @@ function buildPlan(ctx, soundId) {
   const ids = soundId ? [soundId, soundId, soundId, soundId] : pickSounds(ctx, 4);
   const pools = {};
   const take = (id, kind) => {
-    const q = pools[id + kind] || (pools[id + kind] = shuffle(ctx.data.content[id][kind]));
+    // Chống lặp: mục chưa luyện (ngẫu nhiên) trước, rồi tới mục đã luyện lâu nhất.
+    const q = pools[id + kind] || (pools[id + kind] = shuffle(ctx.data.content[id][kind])
+      .sort((a, b) => store.lastSeen(id, kind, a[0]) - store.lastSeen(id, kind, b[0])));
     const v = q.shift(); q.push(v); return v;
   };
   return {
@@ -33,8 +35,7 @@ function buildPlan(ctx, soundId) {
       { key: 'hear', items: ids.map(id => { const [a, b, va, vb] = take(id, 'pairs'); return { sound: id, a, b, va, vb }; }) },
       { key: 'word', items: ids.map(id => {
         const w = take(id, 'words');
-        const pair = ctx.data.content[id].pairs.find(p => p[0].toLowerCase() === w[0].toLowerCase());
-        return { sound: id, w: w[0], ipa: w[1], vi: w[2], hl: w[3], confuser: pair ? pair[1] : null };
+        return { sound: id, w: w[0], ipa: w[1], vi: w[2], hl: w[3] };
       }) },
       { key: 'echo', items: ids.map(id => { const [en, vi, focus] = take(id, 'sents'); return { sound: id, en, vi, focus }; }) },
     ],
@@ -174,12 +175,12 @@ function wordItem(body, it, ctrl) {
     mount: (feed, controls) => body.replaceChildren(h('div', { class: 'wordscreen', dataset: { target: it.w } },
       wordEl, h('div', { class: 'ipa' }, `/${it.ipa}/`), h('div', { class: 'vi' }, it.vi), feed, controls)),
     grade: (res, n) => {
-      const m = matchWord(it.w, res.alts, it.confuser);
+      const m = matchWord(it.w, res.alts);
       dbg(`WORD /${it.sound}/ "${it.w}" try ${n} → ${m.ok ? 'PASS' : `FAIL (heard "${m.heard}")`}`);
       if (m.ok) wordEl.classList.add('ok'); else if (n >= 2) wordEl.classList.add('bad');
       return {
         ok: m.ok, result: { ok: m.ok, heard: m.heard },
-        msg: m.confused ? `That sounded like “${m.confused}”.` : `Heard: “${m.heard || '…'}”.`,
+        msg: m.heard ? `Sounded like “${m.heard}”.` : `I didn't catch “${it.w}”.`,
       };
     },
   });
@@ -271,6 +272,8 @@ export async function startRound(root, ctx, opts = {}) {
       if (ctrl.aborted) return;
       if (typeof out === 'boolean') out = { ok: out };
       res.push(out);
+      const it = st.items[i];
+      store.markSeen(it.sound, { hear: 'pairs', word: 'words', echo: 'sents' }[st.key], it.a || it.w || it.en);
       // Bỏ qua khi chưa nói lần nào thì không tính vào điểm của âm.
       if (out.skipped) dbg(`${st.key.toUpperCase()} /${st.items[i].sound}/ skipped, not counted`);
       else if (st.key !== 'hear') store.record(st.items[i].sound, !!(out.soundOk ?? out.ok), st.key);
