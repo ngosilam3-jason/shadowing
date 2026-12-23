@@ -1,4 +1,5 @@
 import { $, h } from './dom.js';
+import { VERSION } from './version.js';
 import { loadData } from './content.js';
 import { renderHome } from './home.js';
 import { startRound } from './round.js';
@@ -28,7 +29,7 @@ const ctx = {
   } else if (!window.isSecureContext) {
     root.before(h('div', { class: 'banner' }, 'This page is not on HTTPS, so the microphone will be blocked.'));
   }
-  dbg(`Started ${new Date().toISOString().slice(0, 10)} · scoring v3, auto v6. ` + navigator.userAgent.slice(0, 80));
+  dbg(`Started ${new Date().toISOString().slice(0, 10)} · app ${VERSION}. ` + navigator.userAgent.slice(0, 80));
   ctx.go('home');
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     navigator.serviceWorker.register('sw.js').catch(() => { /* không sao */ });

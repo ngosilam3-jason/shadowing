@@ -1,4 +1,5 @@
 import { h, icon, toast } from './dom.js';
+import { VERSION } from './version.js';
 import { store } from './store.js';
 import { levelOf, priority, overallScore, scoreLabel } from './score.js';
 import { getLog } from './speech.js';
@@ -67,7 +68,7 @@ export function renderHome(root, ctx, opts = {}) {
       h('button', { class: 'btn-s danger', onclick: () => { if (confirm('Delete all scores and progress?')) { store.reset(); ctx.go('home'); } } }, 'Reset progress')));
 
   root.replaceChildren(h('div', { class: 'home' },
-    h('h1', {}, 'Pronunciation'),
+    h('h1', {}, 'Pronunciation', h('span', { class: 'ver' }, VERSION)),
     h('div', { class: 'eyebrow' }, 'YOUR SCORE'),
     h('div', { class: 'scorerow' },
       h('div', { class: 'score' + (score == null ? ' none' : '') }, score == null ? '–' : String(score)),

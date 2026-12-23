@@ -12,6 +12,7 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
 button:disabled{cursor:default}
 h1{font-size:34px;letter-spacing:-.02em;margin:18px 0 10px}
+h1 .ver{margin-left:10px;font-size:13px;font-weight:500;letter-spacing:0;color:var(--muted);white-space:nowrap}
 h2{margin:0}
 .loading,.err{padding:40px 20px;text-align:center;color:var(--muted)}
 .ico{display:inline-flex;width:1.25em;height:1.25em}.ico svg{width:100%;height:100%}
