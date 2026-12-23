@@ -78,15 +78,23 @@ const FEMALE = ['ava', 'zoe', 'allison', 'samantha', 'nicky', 'susan', 'joelle',
 const NOVELTY = /^(albert|bad news|bahh|bells|boing|bubbles|cellos|good news|grandma|grandpa|jester|junior|kathy|organ|ralph|superstar|trinoids|whisper|wobble|zarvox)/i;
 const rank = (list, v) => { const i = list.findIndex(n => v.name.toLowerCase().startsWith(n)); return i < 0 ? 99 : i; };
 const genderOf = v => (rank(MALE, v) < 99 ? 'male' : rank(FEMALE, v) < 99 ? 'female' : '');
-const quality = v => (/premium|enhanced/i.test(v.name + v.voiceURI) ? 0 : 0.5);
+// Cùng một giọng có thể có nhiều bản chất lượng; Safari ghi trong voiceURI (…voice.enhanced…, …voice.compact…).
+const tierOf = v => (`${v.voiceURI} ${v.name}`.match(/premium|enhanced|super-compact|compact/i)?.[0] || '').toLowerCase();
+const TIER = { premium: [0, 'best quality'], enhanced: [0.2, 'high quality'], '': [0.4, ''], compact: [0.6, 'standard'], 'super-compact': [0.8, 'basic'] };
+const quality = v => TIER[tierOf(v)][0];
 
 /** Các giọng Mỹ trên máy: nam trước, rồi nữ, rồi chưa rõ; bỏ các giọng hiệu ứng. */
 export function listVoices() {
   const vs = (window.speechSynthesis?.getVoices() || []).filter(v => /^en[-_]US/i.test(v.lang) && !NOVELTY.test(v.name));
   const g = v => ({ male: 0, female: 200, '': 400 }[genderOf(v)] + Math.min(rank(MALE, v), rank(FEMALE, v)) + quality(v));
   const seen = new Set();
-  return vs.sort((a, b) => g(a) - g(b)).filter(v => !seen.has(v.voiceURI) && seen.add(v.voiceURI))
+  const list = vs.sort((a, b) => g(a) - g(b)).filter(v => !seen.has(v.voiceURI) && seen.add(v.voiceURI))
     .map(v => ({ uri: v.voiceURI, name: v.name.replace(/\s*\(.*$/, ''), gender: genderOf(v), v }));
+  // Trùng tên → ghi thêm chất lượng; vẫn trùng thì đánh số, để không có hai dòng giống hệt nhau.
+  const label = (x, extra) => { const t = [x.gender, extra].filter(Boolean).join(', '); return x.name + (t ? ` (${t})` : ''); };
+  for (const x of list) x.label = label(x, list.filter(y => y.name === x.name).length > 1 ? TIER[tierOf(x.v)][1] : '');
+  for (const x of list) { const same = list.filter(y => y.label === x.label); if (same.length > 1) same.forEach((y, i) => { y.label += ` ${i + 1}`; }); }
+  return list;
 }
 
 let voice = null;

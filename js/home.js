@@ -35,7 +35,7 @@ function voicePicker() {
   const box = h('div', { class: 'card voice' }, sel, h('button', { class: 'round-btn', type: 'button', 'aria-label': 'Preview voice', onclick: preview }, icon('play')));
   const fill = () => {
     const list = listVoices();
-    sel.replaceChildren(...(list.length ? list.map(v => h('option', { value: v.uri }, v.name + (v.gender ? ` (${v.gender})` : ''))) : [h('option', { value: '' }, 'iPhone default')]));
+    sel.replaceChildren(...(list.length ? list.map(v => h('option', { value: v.uri }, v.label)) : [h('option', { value: '' }, 'iPhone default')]));
     sel.value = currentVoice(); sel.disabled = list.length < 2;
   };
   fill(); whenVoicesChange(fill);
