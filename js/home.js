@@ -33,13 +33,15 @@ function voicePicker() {
   const sel = h('select', { 'aria-label': 'Model voice', onchange: () => { setVoice(sel.value); preview(); } });
   const preview = async () => { if (!await speak("Hi! Let's practice your pronunciation.", 0.9)) toast('This voice did not play. Try another one.'); };
   const box = h('div', { class: 'card voice' }, sel, h('button', { class: 'round-btn', type: 'button', 'aria-label': 'Preview voice', onclick: preview }, icon('play')));
+  const note = h('p', { class: 'voice-note', hidden: true }, 'Safari offers only this US voice to websites. Voices you download may not appear here.');
   const fill = () => {
     const list = listVoices();
     sel.replaceChildren(...(list.length ? list.map(v => h('option', { value: v.uri }, v.label)) : [h('option', { value: '' }, 'iPhone default')]));
-    sel.value = currentVoice(); sel.disabled = list.length < 2;
+    sel.value = currentVoice();
+    note.hidden = list.length > 1;
   };
   fill(); whenVoicesChange(fill);
-  return box;
+  return h('div', {}, box, note);
 }
 
 export function renderHome(root, ctx, opts = {}) {
