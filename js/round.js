@@ -298,9 +298,10 @@ export async function startRound(root, ctx, opts = {}) {
   if (ctrl.aborted) return;
   abort();
   store.pushScore(overallScore(store.sounds()));
-  ctx.session.rounds++;
+  const n = store.finishRound();
+  dbg(`Round ${n} today finished`);
   ctx.go('home', { sheet: {
-    round: ctx.session.rounds, soundId: plan.soundId, plan,
+    round: n, soundId: plan.soundId, plan,
     hear: results.hear.map(r => r.ok), word: results.word.map(r => r.ok), echo: results.echo.map(r => r.ok),
   } });
 }

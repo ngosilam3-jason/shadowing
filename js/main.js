@@ -1,6 +1,7 @@
 import { $, h } from './dom.js';
 import { VERSION } from './version.js';
 import { loadData } from './content.js';
+import { store } from './store.js';
 import { renderHome } from './home.js';
 import { startRound } from './round.js';
 import { cancelListen, stopSpeak, asrSupported, dbg } from './speech.js';
@@ -8,14 +9,23 @@ import { cancelListen, stopSpeak, asrSupported, dbg } from './speech.js';
 const root = $('#app');
 const ctx = {
   data: null,
-  session: { rounds: 0 },
+  screen: '',
   go(screen, arg) {
     cancelListen(); stopSpeak();
     window.scrollTo(0, 0);
+    if (screen === 'round' && store.dayDone()) { screen = 'home'; arg = { dayDone: true }; } // đủ round hôm nay
+    ctx.screen = screen;
     if (screen === 'home') renderHome(root, ctx, arg);
     else startRound(root, ctx, arg);
   },
 };
+
+// Mở lại app vào ngày hôm sau mà không tải lại trang: cập nhật số round của ngày mới.
+let shownRounds = -1;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { shownRounds = store.roundsToday(); return; }
+  if (ctx.data && ctx.screen === 'home' && shownRounds !== store.roundsToday()) ctx.go('home');
+});
 
 (async function init() {
   try {

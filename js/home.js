@@ -1,6 +1,6 @@
 import { h, icon, toast } from './dom.js';
 import { VERSION } from './version.js';
-import { store } from './store.js';
+import { store, DAILY_ROUNDS } from './store.js';
 import { levelOf, priority, overallScore, scoreLabel } from './score.js';
 import { getLog, logVoices, listVoices, currentVoice, setVoice, whenVoicesChange, speak } from './speech.js';
 
@@ -68,6 +68,12 @@ export function renderHome(root, ctx, opts = {}) {
     }, id);
   }));
 
+  const n = Math.min(store.roundsToday(), DAILY_ROUNDS), done = store.dayDone();
+  const day = h('div', { class: 'card day' + (done ? ' done' : '') },
+    h('div', { class: 'day-text' }, h('b', {}, done ? 'Done for today!' : `Today: ${n} of ${DAILY_ROUNDS} rounds`),
+      h('span', {}, done ? 'See you tomorrow.' : n ? 'Keep going.' : `Finish ${DAILY_ROUNDS} rounds to complete the day.`)),
+    h('div', { class: 'day-dots' }, Array.from({ length: DAILY_ROUNDS }, (_, i) => h('i', { class: i < n ? 'on' : '' }))));
+
   const legend = h('div', { class: 'legend' }, ['weak', 'almost', 'clear', 'none'].map(k =>
     h('span', {}, h('i', { class: 'dot lv-' + k }), LEVEL_NAME[k])));
 
@@ -89,16 +95,30 @@ export function renderHome(root, ctx, opts = {}) {
       h('div', { class: 'score' + (score == null ? ' none' : '') }, score == null ? '–' : String(score)),
       spark(store.history())),
     h('div', { class: 'scorelabel' }, scoreLabel(score)),
-    fixCard,
+    day, fixCard,
     h('div', { class: 'eyebrow' }, 'ALL SOUNDS'),
     grid, legend,
     h('div', { class: 'eyebrow' }, 'MODEL VOICE'), voicePicker(), dbg,
-    h('button', { class: 'fab', onclick: () => ctx.go('round', {}) }, h('span', { class: 'round-btn big' }, icon('play')), h('small', {}, 'PRACTICE'))));
+    h('button', { class: 'fab' + (done ? ' done' : ''), onclick: () => ctx.go('round', {}) }, h('span', { class: 'round-btn big' }, icon(done ? 'check' : 'play')), h('small', {}, done ? 'DONE' : 'PRACTICE'))));
 
   if (opts.sheet) showSheet(root, ctx, opts.sheet);
+  else if (opts.dayDone) showDaySheet(root);
+}
+
+/** Bấm luyện khi đã đủ round trong ngày. */
+function showDaySheet(root) {
+  const wrap = h('div', { class: 'sheet-wrap' },
+    h('div', { class: 'backdrop', onclick: () => wrap.remove() }),
+    h('div', { class: 'sheet' },
+      h('div', { class: 'grab' }), h('div', { class: 'day-badge' }, icon('check')),
+      h('h2', {}, 'You’re done for today!'),
+      h('p', { class: 'day-note' }, `You finished all ${DAILY_ROUNDS} rounds. New rounds open tomorrow.`),
+      h('button', { class: 'btn primary', onclick: () => wrap.remove() }, 'OK')));
+  root.append(wrap);
 }
 
 function showSheet(root, ctx, s) {
+  const done = store.dayDone();
   const close = () => wrap.remove();
   const row = (name, ic, r, unit) => h('div', { class: 'srow2' },
     h('span', { class: 'sic' }, icon(ic)),
@@ -108,9 +128,12 @@ function showSheet(root, ctx, s) {
     h('div', { class: 'backdrop', onclick: close }),
     h('div', { class: 'sheet' },
       h('div', { class: 'grab' }),
-      h('h2', {}, `Round ${s.round} complete`),
+      done ? h('div', { class: 'day-badge' }, icon('check')) : null,
+      h('h2', {}, done ? 'You’re done for today!' : `Round ${s.round} of ${DAILY_ROUNDS} complete`),
+      done ? h('p', { class: 'day-note' }, `You finished all ${DAILY_ROUNDS} rounds. Come back tomorrow. Your last round:`) : null,
       row('Listen', 'speaker', s.hear, 'correct'), row('Words', 'wave', s.word, 'clear'), row('Sentences', 'mic', s.echo, 'clear'),
-      h('button', { class: 'btn primary', onclick: () => ctx.go('round', { soundId: s.soundId }) }, 'Next round'),
-      h('button', { class: 'btn ghost', onclick: () => ctx.go('round', { plan: s.plan }) }, 'Try again')));
+      ...(done ? [h('button', { class: 'btn primary', onclick: close }, 'OK')] : [
+        h('button', { class: 'btn primary', onclick: () => ctx.go('round', { soundId: s.soundId }) }, 'Next round'),
+        h('button', { class: 'btn ghost', onclick: () => ctx.go('round', { plan: s.plan }) }, 'Try again')])));
   root.append(wrap);
 }
