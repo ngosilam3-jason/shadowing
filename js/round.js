@@ -20,13 +20,16 @@ function pickSounds(ctx, n = 4) {
   return out;
 }
 
+const keyOf = (kind, x) => (kind === 'pairs' ? `${x[0]}/${x[1]}` : x[0]);
+
 function buildPlan(ctx, soundId) {
   const ids = soundId ? [soundId, soundId, soundId, soundId] : pickSounds(ctx, 4);
   const pools = {};
   const take = (id, kind) => {
     // Chống lặp: mục chưa luyện (ngẫu nhiên) trước, rồi tới mục đã luyện lâu nhất.
     const q = pools[id + kind] || (pools[id + kind] = shuffle(ctx.data.content[id][kind])
-      .sort((a, b) => store.lastSeen(id, kind, a[0]) - store.lastSeen(id, kind, b[0])));
+      .sort((a, b) => store.lastSeen(id, kind, keyOf(kind, a)) - store.lastSeen(id, kind, keyOf(kind, b))
+        || store.lastSeen('*', kind, keyOf(kind, a)) - store.lastSeen('*', kind, keyOf(kind, b)))); // rồi tránh mục vừa gặp ở âm khác
     const v = q.shift(); q.push(v); return v;
   };
   return {
@@ -279,7 +282,9 @@ export async function startRound(root, ctx, opts = {}) {
       if (typeof out === 'boolean') out = { ok: out };
       res.push(out);
       const it = st.items[i];
-      store.markSeen(it.sound, { hear: 'pairs', word: 'words', echo: 'sents' }[st.key], it.a || it.w || it.en);
+      const kind = { hear: 'pairs', word: 'words', echo: 'sents' }[st.key];
+      const key = it.a ? keyOf(kind, [it.a, it.b]) : it.w || it.en;
+      store.markSeen(it.sound, kind, key); store.markSeen('*', kind, key);
       // Bỏ qua khi chưa nói lần nào thì không tính vào điểm của âm.
       if (out.skipped) dbg(`${st.key.toUpperCase()} /${st.items[i].sound}/ skipped, not counted`);
       else if (st.key !== 'hear') store.record(st.items[i].sound, !!(out.soundOk ?? out.ok), st.key);

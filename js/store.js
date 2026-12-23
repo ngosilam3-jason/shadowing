@@ -20,7 +20,7 @@ export const store = {
   lastSeen: (id, kind, key) => (data.seen[id + ':' + kind] || []).indexOf(key),
   markSeen(id, kind, key) {
     const k = id + ':' + kind;
-    data.seen[k] = [...(data.seen[k] || []).filter(x => x !== key), key];
+    data.seen[k] = [...(data.seen[k] || []).filter(x => x !== key), key].slice(-200);
     save();
   },
   pushScore(score) {

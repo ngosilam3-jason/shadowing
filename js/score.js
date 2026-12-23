@@ -4,11 +4,23 @@
 const NUM = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten',
   'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
 
+const TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+/** 35 → "thirty five", 1000 → "a thousand" (iPhone hay viết số bằng chữ số). */
+function numWords(n) {
+  if (n <= 20) return NUM[n];
+  if (n < 100) return TENS[Math.floor(n / 10)] + (n % 10 ? ' ' + NUM[n % 10] : '');
+  const [d, w] = n < 1000 ? [100, 'hundred'] : [1000, 'thousand'];
+  if (n >= 1e6) return String(n);
+  const k = Math.floor(n / d);
+  return (k === 1 ? 'a' : numWords(k)) + ' ' + w + (n % d ? ' ' + numWords(n % d) : '');
+}
+
 export function norm(s) {
   return String(s ?? '').toLowerCase()
     .normalize('NFD').replace(/[\u0300-\u036f]/g, '') // café → cafe
     .replace(/[’‘`]/g, "'")
-    .replace(/\d+/g, m => NUM[+m] ?? m)
+    .replace(/(\d),(?=\d{3})/g, '$1').replace(/(\d+):00/g, "$1 o'clock")
+    .replace(/\d+/g, m => ` ${numWords(+m)} `)
     .replace(/[^a-z' ]+/g, ' ')
     .replace(/\s+/g, ' ').trim();
 }

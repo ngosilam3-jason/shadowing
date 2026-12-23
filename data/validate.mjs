@@ -9,7 +9,11 @@ const need = (c, id, k, n) => { if (!Array.isArray(c[k]) || c[k].length < n) err
 for (const [id, c] of Object.entries(content)) {
   if (!all.has(id)) errs.push(`${id}: không có trong lưới âm (sounds.json)`);
   if (!c.eg) errs.push(`${id}: thiếu "eg"`);
-  need(c, id, 'pairs', 4); need(c, id, 'words', 4); need(c, id, 'sents', 4);
+  need(c, id, 'pairs', 15); need(c, id, 'words', 20); need(c, id, 'sents', 20);
+  for (const k of ['pairs', 'words', 'sents']) {
+    const keys = (c[k] || []).map(x => (k === 'pairs' ? x[0] + '/' + x[1] : x[0]));
+    if (new Set(keys).size !== keys.length) errs.push(`${id}: có mục trùng trong "${k}"`);
+  }
   for (const p of c.pairs || []) {
     if (p.length !== 4 || p.some(x => !x)) errs.push(`${id}: cặp từ sai định dạng ${JSON.stringify(p)}`);
     else if (p[0].toLowerCase() === p[1].toLowerCase()) errs.push(`${id}: cặp từ trùng nhau ${p[0]}`);

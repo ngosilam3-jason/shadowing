@@ -27,8 +27,8 @@ for (const [id, c] of Object.entries(C)) {
   if (!PH[id]) throw new Error('Chưa khai báo ARPABET cho âm ' + id);
   for (const w of c.words) if (!has(norm(w[0]), id)) console.warn(`CẢNH BÁO /${id}/: từ "${w[0]}" không có âm này (${D[norm(w[0])]})`);
   for (const [a, b] of c.pairs) {
-    const A = phones(a), B = phones(b), diff = A.length === B.length ? A.filter((x, i) => x !== B[i]).length : 9;
-    if (!has(a, id) || diff !== 1) console.warn(`CẢNH BÁO /${id}/: cặp ${a}–${b} (${A.join(' ')} | ${B.join(' ')})`);
+    const A = phones(norm(a)), B = phones(norm(b)), diff = A.length === B.length ? A.filter((x, i) => x !== B[i]).length : 9;
+    if (!has(norm(a), id) || diff !== 1) console.warn(`CẢNH BÁO /${id}/: cặp ${a}–${b} (${A.join(' ')} | ${B.join(' ')})`);
   }
   c.words.forEach(w => used.add(norm(w[0])));
   c.sents = c.sents.map(([en, vi]) => {
