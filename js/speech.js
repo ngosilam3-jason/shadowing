@@ -71,18 +71,41 @@ export async function listen({ maxMs = 12000, onState = () => {} } = {}) {
 }
 
 /* ---------- giọng đọc mẫu ---------- */
+// Safari chỉ cho dùng các giọng có sẵn trên máy, nên danh sách khác nhau tuỳ iPhone. Không có thông tin nam/nữ → nhận theo tên.
+const VOICE_KEY = 'pronounce.voice';
+const MALE = ['evan', 'nathan', 'tom', 'alex', 'aaron', 'reed', 'rocko', 'eddy', 'fred']; // tự nhiên nhất trước
+const FEMALE = ['ava', 'zoe', 'allison', 'samantha', 'nicky', 'susan', 'joelle', 'noelle', 'shelley', 'sandy', 'flo'];
+const NOVELTY = /^(albert|bad news|bahh|bells|boing|bubbles|cellos|good news|grandma|grandpa|jester|junior|kathy|organ|ralph|superstar|trinoids|whisper|wobble|zarvox)/i;
+const rank = (list, v) => { const i = list.findIndex(n => v.name.toLowerCase().startsWith(n)); return i < 0 ? 99 : i; };
+const genderOf = v => (rank(MALE, v) < 99 ? 'male' : rank(FEMALE, v) < 99 ? 'female' : '');
+const quality = v => (/premium|enhanced/i.test(v.name + v.voiceURI) ? 0 : 0.5);
+
+/** Các giọng Mỹ trên máy: nam trước, rồi nữ, rồi chưa rõ; bỏ các giọng hiệu ứng. */
+export function listVoices() {
+  const vs = (window.speechSynthesis?.getVoices() || []).filter(v => /^en[-_]US/i.test(v.lang) && !NOVELTY.test(v.name));
+  const g = v => ({ male: 0, female: 200, '': 400 }[genderOf(v)] + Math.min(rank(MALE, v), rank(FEMALE, v)) + quality(v));
+  const seen = new Set();
+  return vs.sort((a, b) => g(a) - g(b)).filter(v => !seen.has(v.voiceURI) && seen.add(v.voiceURI))
+    .map(v => ({ uri: v.voiceURI, name: v.name.replace(/\s*\(.*$/, ''), gender: genderOf(v), v }));
+}
+
 let voice = null;
 function pickVoice() {
-  const synth = window.speechSynthesis;
-  if (!synth) return null;
-  const vs = synth.getVoices().filter(v => /^en[-_]US/i.test(v.lang));
-  if (!vs.length) return null;
-  const score = v => (/premium|enhanced/i.test(v.name) ? 10 : 0) + (/ava|samantha|allison|zoe|nicky/i.test(v.name) ? 5 : 0) + (v.localService ? 1 : 0);
-  return vs.slice().sort((a, b) => score(b) - score(a))[0];
+  const list = listVoices();
+  let saved = null;
+  try { saved = localStorage.getItem(VOICE_KEY); } catch (e) { /* bỏ qua */ }
+  return (list.find(x => x.uri === saved) || list[0])?.v || null; // mặc định: giọng nam tốt nhất, không có thì giọng nữ
 }
+export const currentVoice = () => (voice || (voice = pickVoice()))?.voiceURI || '';
+export function setVoice(uri) {
+  try { localStorage.setItem(VOICE_KEY, uri); } catch (e) { /* bỏ qua */ }
+  voice = pickVoice(); ttsLogged = false;
+}
+let onVoices = () => {};
+export const whenVoicesChange = fn => { onVoices = fn; };
 if (window.speechSynthesis) {
   voice = pickVoice();
-  window.speechSynthesis.addEventListener?.('voiceschanged', () => { voice = pickVoice(); });
+  window.speechSynthesis.addEventListener?.('voiceschanged', () => { voice = pickVoice(); onVoices(); });
 }
 
 let ttsLogged = false;

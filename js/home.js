@@ -2,7 +2,7 @@ import { h, icon, toast } from './dom.js';
 import { VERSION } from './version.js';
 import { store } from './store.js';
 import { levelOf, priority, overallScore, scoreLabel } from './score.js';
-import { getLog } from './speech.js';
+import { getLog, listVoices, currentVoice, setVoice, whenVoicesChange, speak } from './speech.js';
 
 const LEVEL_NAME = { weak: 'Weak', almost: 'Almost', clear: 'Clear', none: 'Not measured yet' };
 
@@ -27,6 +27,19 @@ export function pickFix(ctx) {
   const id = Object.keys(ctx.data.content).reduce((m, x) => (priority(st[x]) < priority(st[m]) ? x : m));
   const p = priority(st[id]);
   return p >= 3 ? null : { id, title: p < 1 ? 'Fix next' : p < 2 ? 'Start with' : 'Keep going' };
+}
+
+function voicePicker() {
+  const sel = h('select', { 'aria-label': 'Model voice', onchange: () => { setVoice(sel.value); preview(); } });
+  const preview = async () => { if (!await speak("Hi! Let's practice your pronunciation.", 0.9)) toast('This voice did not play. Try another one.'); };
+  const box = h('div', { class: 'card voice' }, sel, h('button', { class: 'round-btn', type: 'button', 'aria-label': 'Preview voice', onclick: preview }, icon('play')));
+  const fill = () => {
+    const list = listVoices();
+    sel.replaceChildren(...(list.length ? list.map(v => h('option', { value: v.uri }, v.name + (v.gender ? ` (${v.gender})` : ''))) : [h('option', { value: '' }, 'iPhone default')]));
+    sel.value = currentVoice(); sel.disabled = list.length < 2;
+  };
+  fill(); whenVoicesChange(fill);
+  return box;
 }
 
 export function renderHome(root, ctx, opts = {}) {
@@ -76,7 +89,8 @@ export function renderHome(root, ctx, opts = {}) {
     h('div', { class: 'scorelabel' }, scoreLabel(score)),
     fixCard,
     h('div', { class: 'eyebrow' }, 'ALL SOUNDS'),
-    grid, legend, dbg,
+    grid, legend,
+    h('div', { class: 'eyebrow' }, 'MODEL VOICE'), voicePicker(), dbg,
     h('button', { class: 'fab', onclick: () => ctx.go('round', {}) }, h('span', { class: 'round-btn big' }, icon('play')), h('small', {}, 'PRACTICE'))));
 
   if (opts.sheet) showSheet(root, ctx, opts.sheet);
