@@ -89,12 +89,13 @@ export function listVoices() {
   const g = v => ({ male: 0, female: 200, '': 400 }[genderOf(v)] + Math.min(rank(MALE, v), rank(FEMALE, v)) + quality(v));
   const seen = new Set();
   const base = v => v.name.replace(/\s*\(.*$/, '');
-  const best = v => !vs.some(o => base(o) === base(v) && quality(o) < quality(v)); // mỗi giọng chỉ giữ bản chất lượng cao nhất
+  // Chỉ bỏ bản thấp nhất (super-compact) khi có bản khác. Bản thường và nâng cao đều giữ, vì Safari có thể liệt kê bản nâng cao chưa tải về.
+  const best = v => tierOf(v) !== 'super-compact' || !vs.some(o => base(o) === base(v) && quality(o) < quality(v));
   const list = vs.filter(best).sort((a, b) => g(a) - g(b)).filter(v => !seen.has(v.voiceURI) && seen.add(v.voiceURI))
     .map(v => ({ uri: v.voiceURI, name: v.name.replace(/\s*\(.*$/, ''), gender: genderOf(v), v }));
   // Trùng tên → ghi thêm chất lượng; vẫn trùng thì đánh số, để không có hai dòng giống hệt nhau.
   const label = (x, extra) => { const t = [x.gender, extra].filter(Boolean).join(', '); return x.name + (t ? ` (${t})` : ''); };
-  for (const x of list) x.label = label(x, ['premium', 'enhanced'].includes(tierOf(x.v)) ? 'enhanced' : '');
+  for (const x of list) x.label = label(x, ['premium', 'enhanced'].includes(tierOf(x.v)) ? 'enhanced' : tierOf(x.v) ? 'standard' : '');
   for (const x of list) { const same = list.filter(y => y.label === x.label); if (same.length > 1) same.forEach((y, i) => { y.label += ` ${i + 1}`; }); }
   return list;
 }
