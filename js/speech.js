@@ -85,20 +85,50 @@ if (window.speechSynthesis) {
   window.speechSynthesis.addEventListener?.('voiceschanged', () => { voice = pickVoice(); });
 }
 
-export function speak(text, rate = 0.9) {
+let speakId = 0, ttsLogged = false;
+let live = null; // giữ tham chiếu: Safari có thể bỏ dở câu đọc nếu utterance bị dọn khỏi bộ nhớ
+
+function speakOnce(text, rate, v) {
   return new Promise(res => {
     const synth = window.speechSynthesis;
-    if (!synth) return res();
     if (synth.speaking || synth.pending) synth.cancel();
-    const u = new SpeechSynthesisUtterance(text);
+    if (synth.paused) synth.resume(); // có thể bị treo ở trạng thái pause sau khi chuyển app
+    const u = live = new SpeechSynthesisUtterance(text);
     u.lang = 'en-US'; u.rate = rate;
-    if (!voice) voice = pickVoice();
-    if (voice) u.voice = voice;
-    let done = false;
-    const finish = () => { if (done) return; done = true; clearTimeout(guard); res(); };
-    const guard = setTimeout(finish, 15000);
-    u.onend = finish; u.onerror = finish;
+    if (v) u.voice = v;
+    const t0 = Date.now();
+    let started = false, done = false;
+    const finish = why => {
+      if (done) return; done = true; clearTimeout(noStart); clearTimeout(guard);
+      res({ started, why, ms: Date.now() - t0 });
+    };
+    const noStart = setTimeout(() => { if (!started) finish('no start'); }, 3000);
+    const guard = setTimeout(() => finish('timeout'), 15000);
+    u.onstart = () => { started = true; };
+    u.onend = () => finish('end');
+    u.onerror = e => finish(e.error || 'error');
     synth.speak(u);
   });
 }
-export function stopSpeak() { try { const s = window.speechSynthesis; if (s?.speaking || s?.pending) s.cancel(); } catch (e) { /* bỏ qua */ } }
+
+/** Đọc mẫu. Trả về false nếu giọng máy không phát được (đã thử lại bằng giọng mặc định). */
+export async function speak(text, rate = 0.9) {
+  if (!window.speechSynthesis) return false;
+  const id = ++speakId;
+  if (!voice) voice = pickVoice();
+  for (const v of [voice, null]) {
+    const r = await speakOnce(text, rate, v);
+    if (id !== speakId) return true; // đã bị dừng hoặc thay bằng lần đọc khác
+    const ok = r.started && (r.why === 'end' || r.why === 'timeout');
+    if (!ok || !ttsLogged) dbg(`TTS "${text}" ${ok ? 'ok' : 'FAILED'} (${r.why}, ${(r.ms / 1000).toFixed(1)}s, voice ${v ? v.name : 'default'})`);
+    if (ok) { ttsLogged = true; return true; }
+    try { window.speechSynthesis.cancel(); } catch (e) { /* bỏ qua */ }
+    await new Promise(res => setTimeout(res, 150));
+    if (id !== speakId) return true;
+  }
+  return false;
+}
+export function stopSpeak() {
+  speakId++;
+  try { const s = window.speechSynthesis; if (s?.speaking || s?.pending) s.cancel(); } catch (e) { /* bỏ qua */ }
+}

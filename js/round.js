@@ -80,9 +80,15 @@ async function hearItem(body, it, ctrl) {
   let answered = false, resolveFn;
   const done = new Promise(r => { resolveFn = r; });
   const playBtn = h('button', { class: 'bigplay', type: 'button', 'aria-label': 'Listen' }, icon('play'));
+  let plays = 0, turn = 0;
+  const hint = h('p', { class: 'sound-hint', hidden: true }, 'No sound? Turn off Silent Mode, turn the volume up, and check Bluetooth. Then tap ▶ again.');
   const play = async () => {
+    const my = ++turn;
+    if (++plays === 3) { hint.hidden = false; dbg(`HEAR "${it[spoken]}" replayed twice`); }
     playBtn.classList.add('playing'); playBtn.replaceChildren(icon('wave'));
-    await speak(it[spoken], 0.8);
+    const ok = await speak(it[spoken], 0.8);
+    if (my !== turn) return;
+    if (!ok) hint.hidden = false;
     playBtn.classList.remove('playing'); playBtn.replaceChildren(icon('play'));
   };
   playBtn.onclick = play;
@@ -100,7 +106,7 @@ async function hearItem(body, it, ctrl) {
   }, h('b', {}, o.w), h('span', {}, o.vi)));
   const skip = h('button', { class: 'skip', type: 'button', onclick: () => { if (answered) return; answered = true; stopSpeak(); dbg(`HEAR /${it.sound}/ played "${it[spoken]}" → SKIPPED`); resolveFn(false); } }, 'Skip →');
   body.replaceChildren(h('div', { class: 'hear', dataset: { spoken: it[spoken] } },
-    playBtn, h('h2', {}, 'Which one did you hear?'), h('div', { class: 'opts' }, buttons), skip));
+    playBtn, h('h2', {}, 'Which one did you hear?'), hint, h('div', { class: 'opts' }, buttons), skip));
   play();
   const r = await Promise.race([done, ctrl.p]);
   return r === 'abort' ? false : r;
@@ -139,7 +145,7 @@ async function speakItem(ctrl, { text, rate, maxMs, mount, onModelDone = () => {
     while (!dead()) {
       if (!ctrl.auto || ctrl.pause) { await waitStart(); if (dead()) return; say('', ''); }
       set('prompt');
-      await speak(text, rate);
+      if (!await speak(text, rate) && !dead()) toast('The model voice did not play. Turn off Silent Mode and check the volume.');
       if (dead()) return;
       onModelDone();
       const res = await listen({ maxMs, onState: set });
