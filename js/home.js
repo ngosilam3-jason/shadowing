@@ -2,7 +2,7 @@ import { h, icon, toast } from './dom.js';
 import { VERSION } from './version.js';
 import { store } from './store.js';
 import { levelOf, priority, overallScore, scoreLabel } from './score.js';
-import { getLog, listVoices, currentVoice, setVoice, whenVoicesChange, speak } from './speech.js';
+import { getLog, logVoices, listVoices, currentVoice, setVoice, whenVoicesChange, speak } from './speech.js';
 
 const LEVEL_NAME = { weak: 'Weak', almost: 'Almost', clear: 'Clear', none: 'Not measured yet' };
 
@@ -74,7 +74,7 @@ export function renderHome(root, ctx, opts = {}) {
     h('pre', {}, ''),
     h('div', { class: 'dbg-btns' },
       h('button', { class: 'btn-s', onclick: async () => {
-        const txt = getLog() || '(empty)';
+        logVoices(); const txt = getLog() || '(empty)';
         dbg.querySelector('pre').textContent = txt;
         try { await navigator.clipboard.writeText(txt); toast('Log copied'); } catch (e) { toast('Select and copy it manually'); }
       } }, 'Show and copy'),

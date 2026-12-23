@@ -73,9 +73,9 @@ export async function listen({ maxMs = 12000, onState = () => {} } = {}) {
 /* ---------- giọng đọc mẫu ---------- */
 // Safari chỉ cho dùng các giọng có sẵn trên máy, nên danh sách khác nhau tuỳ iPhone. Không có thông tin nam/nữ → nhận theo tên.
 const VOICE_KEY = 'pronounce.voice';
-const MALE = ['evan', 'nathan', 'tom', 'alex', 'aaron', 'reed', 'rocko', 'eddy', 'fred']; // tự nhiên nhất trước
+const MALE = ['evan', 'nathan', 'tom', 'alex', 'aaron', 'reed', 'rocko', 'eddy']; // tự nhiên nhất trước
 const FEMALE = ['ava', 'zoe', 'allison', 'samantha', 'nicky', 'susan', 'joelle', 'noelle', 'shelley', 'sandy', 'flo'];
-const NOVELTY = /^(albert|bad news|bahh|bells|boing|bubbles|cellos|good news|grandma|grandpa|jester|junior|kathy|organ|ralph|superstar|trinoids|whisper|wobble|zarvox)/i;
+const NOVELTY = /^(fred|albert|bad news|bahh|bells|boing|bubbles|cellos|good news|grandma|grandpa|jester|junior|kathy|organ|ralph|superstar|trinoids|whisper|wobble|zarvox)/i;
 const rank = (list, v) => { const i = list.findIndex(n => v.name.toLowerCase().startsWith(n)); return i < 0 ? 99 : i; };
 const genderOf = v => (rank(MALE, v) < 99 ? 'male' : rank(FEMALE, v) < 99 ? 'female' : '');
 // Cùng một giọng có thể có nhiều bản chất lượng; Safari ghi trong voiceURI (…voice.enhanced…, …voice.compact…).
@@ -88,11 +88,13 @@ export function listVoices() {
   const vs = (window.speechSynthesis?.getVoices() || []).filter(v => /^en[-_]US/i.test(v.lang) && !NOVELTY.test(v.name));
   const g = v => ({ male: 0, female: 200, '': 400 }[genderOf(v)] + Math.min(rank(MALE, v), rank(FEMALE, v)) + quality(v));
   const seen = new Set();
-  const list = vs.sort((a, b) => g(a) - g(b)).filter(v => !seen.has(v.voiceURI) && seen.add(v.voiceURI))
+  const base = v => v.name.replace(/\s*\(.*$/, '');
+  const best = v => !vs.some(o => base(o) === base(v) && quality(o) < quality(v)); // mỗi giọng chỉ giữ bản chất lượng cao nhất
+  const list = vs.filter(best).sort((a, b) => g(a) - g(b)).filter(v => !seen.has(v.voiceURI) && seen.add(v.voiceURI))
     .map(v => ({ uri: v.voiceURI, name: v.name.replace(/\s*\(.*$/, ''), gender: genderOf(v), v }));
   // Trùng tên → ghi thêm chất lượng; vẫn trùng thì đánh số, để không có hai dòng giống hệt nhau.
   const label = (x, extra) => { const t = [x.gender, extra].filter(Boolean).join(', '); return x.name + (t ? ` (${t})` : ''); };
-  for (const x of list) x.label = label(x, list.filter(y => y.name === x.name).length > 1 ? TIER[tierOf(x.v)][1] : '');
+  for (const x of list) x.label = label(x, ['premium', 'enhanced'].includes(tierOf(x.v)) ? 'enhanced' : '');
   for (const x of list) { const same = list.filter(y => y.label === x.label); if (same.length > 1) same.forEach((y, i) => { y.label += ` ${i + 1}`; }); }
   return list;
 }
@@ -103,6 +105,11 @@ function pickVoice() {
   let saved = null;
   try { saved = localStorage.getItem(VOICE_KEY); } catch (e) { /* bỏ qua */ }
   return (list.find(x => x.uri === saved) || list[0])?.v || null; // mặc định: giọng nam tốt nhất, không có thì giọng nữ
+}
+/** Ghi vào nhật ký mọi giọng tiếng Anh mà Safari cung cấp (để biết giọng tải thêm có dùng được không). */
+export function logVoices() {
+  const en = (window.speechSynthesis?.getVoices() || []).filter(v => /^en/i.test(v.lang));
+  dbg(`Voices from Safari (${en.length}): ` + en.map(v => `${v.name} [${v.lang}, ${v.voiceURI.split('.').slice(-4).join('.')}]`).join('; '));
 }
 export const currentVoice = () => (voice || (voice = pickVoice()))?.voiceURI || '';
 export function setVoice(uri) {
