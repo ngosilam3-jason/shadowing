@@ -46,7 +46,7 @@ const TEXT = {
   region: 'This AI service is not available in your country or on this network.',
   quota: 'Your account has no credit left. Add credit, or use a free Gemini key instead.',
   rate: 'You reached the free limit for now. Wait a minute and try again. If it still fails, try tomorrow.',
-  busy: 'The AI service is busy right now. Wait a minute, then try again.',
+  busy: 'Google’s AI is overloaded right now. The app tried several models. Your answer is still here, so you can try again in a few minutes.',
   network: 'Could not reach the AI service. Check your internet connection, then try again.',
   timeout: 'The AI took too long to answer. Try again.',
   bad: 'The AI sent an answer the app could not read. Try again.',
@@ -55,15 +55,19 @@ const fail = (code, detail) => { dbg(`AI error: ${code}${detail ? ' · ' + detai
 
 /* Mỗi phần tử là một cách gọi; lỗi "có thể thử cách khác" thì chuyển sang phần tử kế tiếp. */
 function geminiPlans(key, sys, user, schema) {
-  const make = (model, format) => ({
-    model, url: `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+  // Thử lần lượt: tên trường mới, tên trường cũ, rồi không dùng schema (mô tả JSON trong lời nhắc).
+  const formats = schema ? [
+    { generationConfig: { responseFormat: { text: { mimeType: 'application/json', schema } } } },
+    { generationConfig: { responseMimeType: 'application/json', responseJsonSchema: schema } },
+    { plain: true }] : [{}];
+  const make = (model, { plain, ...extra }) => ({
+    model, timeout: 25000, url: `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
     headers: { 'x-goog-api-key': key },
-    body: { systemInstruction: { parts: [{ text: sys }] }, contents: [{ role: 'user', parts: [{ text: user }] }], ...(schema && { generationConfig: format }) },
+    body: { systemInstruction: { parts: [{ text: plain ? `${sys}\n\nReply with only one JSON object that follows this JSON schema:\n${JSON.stringify(schema)}` : sys }] }, contents: [{ role: 'user', parts: [{ text: user }] }], ...extra },
     read: d => (d.candidates?.[0]?.content?.parts || []).filter(x => !x.thought).map(x => x.text || '').join(''),
   });
-  const now = { responseFormat: { text: { mimeType: 'application/json', schema } } };
-  const old = { responseMimeType: 'application/json', responseJsonSchema: schema }; // tên trường cũ, dự phòng
-  return [make('gemini-3.8-flash', now), make('gemini-3.6-flash', now), make('gemini-3.5-flash-lite', now), ...(schema ? [make('gemini-3.5-flash-lite', old)] : [])];
+  // Bản Flash nhận xét kỹ hơn nhưng hay quá tải; bản Lite là dự phòng.
+  return ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'].flatMap(m => formats.map(f => make(m, f)));
 }
 function openaiPlans(key, sys, user, schema) {
   const headers = { Authorization: 'Bearer ' + key };
@@ -88,34 +92,60 @@ function classify(status, d) {
   return ['http', true];
 }
 
-async function call(sys, user, schema, key = getKey()) {
+const PAUSES = [2000, 5000]; // chờ giữa các vòng khi mọi mô hình đều bận
+const MAX_TOTAL = 80000;
+const RANK = ['http', 'network', 'timeout', 'busy', 'rate']; // lỗi nào đáng báo hơn
+
+async function call(sys, user, schema, key = getKey(), onWait = () => {}) {
+  const plans = (isOpenAI(key) ? openaiPlans : geminiPlans)(key, sys, user, schema);
+  const begin = Date.now(), dead = new Set(), tries = [];
   let last;
-  for (const plan of (isOpenAI(key) ? openaiPlans : geminiPlans)(key, sys, user, schema)) {
-    const t0 = Date.now(), ac = new AbortController(), timer = setTimeout(() => ac.abort(), 45000);
-    try {
-      const r = await fetch(plan.url, { method: 'POST', signal: ac.signal, headers: { 'Content-Type': 'application/json', ...plan.headers }, body: JSON.stringify(plan.body) });
-      const d = await r.json().catch(() => ({}));
-      if (r.ok) { dbg(`AI ok: ${plan.model}, ${((Date.now() - t0) / 1000).toFixed(1)}s`); return plan.read(d); }
-      const [code, retry] = classify(r.status, d);
-      const err = fail(code, `${plan.model} ${r.status} ${d.error?.status || d.error?.code || ''}`);
-      if (!last || code !== 'http') last = err; // giữ lỗi có ý nghĩa nhất để báo cho người dùng
-      if (!retry) throw err;
-    } catch (e) {
-      if (e instanceof AIError) throw e;
-      if (e.name === 'AbortError') throw fail('timeout', plan.model);
-      last = last || fail('network', plan.model);
-    } finally { clearTimeout(timer); }
+  for (let round = 0; ; round++) {
+    const skip = new Set(); // mô hình đang bận: để vòng sau thử lại
+    for (const plan of plans) {
+      if (dead.has(plan.model) || dead.has(plan) || skip.has(plan.model) || (tries.length && Date.now() - begin > MAX_TOTAL)) continue;
+      const t0 = Date.now(), ac = new AbortController(), timer = setTimeout(() => ac.abort(), plan.timeout || 45000);
+      let code, info;
+      try {
+        const r = await fetch(plan.url, { method: 'POST', signal: ac.signal, headers: { 'Content-Type': 'application/json', ...plan.headers }, body: JSON.stringify(plan.body) });
+        const d = await r.json().catch(() => ({}));
+        if (r.ok) {
+          const text = plan.read(d);
+          if (text) { dbg(`AI ok: ${plan.model}, ${((Date.now() - t0) / 1000).toFixed(1)}s, try ${tries.length + 1}`); return text; }
+          code = 'busy'; info = 'empty ' + (d.candidates?.[0]?.finishReason || '');
+        } else {
+          let retry; [code, retry] = classify(r.status, d);
+          info = `${r.status} ${d.error?.status || d.error?.code || ''}`;
+          if (r.status === 400) dbg(`AI 400 ${plan.model}: ${String(d.error?.message || '').slice(0, 160)}`);
+          if (!retry) throw fail(code, `${plan.model} ${info}`);
+          if (r.status === 404 || code === 'rate') dead.add(plan.model); else if (code === 'http') dead.add(plan);
+        }
+      } catch (e) {
+        if (e instanceof AIError) throw e;
+        code = e.name === 'AbortError' ? 'timeout' : 'network'; info = code;
+      } finally { clearTimeout(timer); }
+      if (code === 'busy' || code === 'timeout') skip.add(plan.model);
+      tries.push(`${plan.model.replace('gemini-', '')} ${info.trim()}`);
+      const err = fail(code, `${plan.model} ${info}`);
+      if (!last || RANK.indexOf(code) >= RANK.indexOf(last.code)) last = err;
+      onWait();
+    }
+    if (!skip.size || round >= PAUSES.length || Date.now() - begin > MAX_TOTAL) break;
+    await new Promise(res => setTimeout(res, PAUSES[round] * (1 + Math.random() * 0.3)));
   }
+  last.tries = [...new Set(tries)].join(' · ');
   throw last;
 }
 
 /** Thử khoá bằng một câu rất ngắn. Ném AIError nếu không dùng được. */
 export const testKey = key => call('Reply with the single word OK.', 'Hello', null, key);
 
-export async function review(question, transcript) {
-  const text = await call(SYSTEM, JSON.stringify({ question, transcript }), SCHEMA);
+export async function review(question, transcript, onWait) {
+  const text = await call(SYSTEM, JSON.stringify({ question, transcript }), SCHEMA, undefined, onWait);
   let d;
-  try { d = JSON.parse(text); } catch (e) { throw fail('bad'); }
+  try { d = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)); } catch (e) { throw fail('bad'); }
+  const ok = { ok: true, note: '' };
+  d = { headline: 'Here is your feedback', answers_question: ok, enough_detail: ok, misplaced: [], outline: [], fixes: [], remember: '', ...d };
   d.improved = (d.improved || []).map(s => s.trim()).filter(Boolean);
   if (!d.improved.length || !d.order_of_ideas) throw fail('bad');
   return d;

@@ -157,14 +157,15 @@ export async function startTalk(root, ctx) {
   /* ---------- 2. gửi AI ---------- */
   async function check(q, answer) {
     for (;;) {
-      show(h('div', { class: 'waiting' }, h('div', { class: 'spin' }), h('p', {}, 'Reading your answer…')));
+      const note = h('p', {}, 'Reading your answer…');
+      show(h('div', { class: 'waiting' }, h('div', { class: 'spin' }), note));
       try {
-        const r = await Promise.race([review(q.q, answer), ctrl.p]);
+        const r = await Promise.race([review(q.q, answer, () => { note.textContent = 'The AI is busy. Trying again…'; }), ctrl.p]);
         return ctrl.aborted ? null : r;
       } catch (e) {
         if (ctrl.aborted) return null;
         const go = await screen(done => [
-          h('h1', {}, 'The AI could not check your answer'), h('p', { class: 'said' }, e.message),
+          h('h1', {}, 'The AI could not check your answer'), h('p', { class: 'said' }, e.message), e.tries ? h('p', { class: 'tnote' }, 'Details: ' + e.tries) : null,
           h('div', { class: 'tstack bottom' }, btn('ghost2', 'Use the sample answer', () => done('sample')), btn('talkbtn', 'Try again', () => done('retry')))]);
         if (go !== 'retry') return null;
       }
