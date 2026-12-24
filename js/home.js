@@ -1,6 +1,7 @@
 import { h, icon, toast } from './dom.js';
 import { VERSION } from './version.js';
-import { store, DAILY_ROUNDS } from './store.js';
+import { getKey } from './ai.js';
+import { store, DAILY_ROUNDS, DAILY_TALKS } from './store.js';
 import { levelOf, priority, overallScore, scoreLabel } from './score.js';
 import { getLog, logVoices, listVoices, currentVoice, setVoice, whenVoicesChange, speak } from './speech.js';
 
@@ -51,15 +52,6 @@ export function renderHome(root, ctx, opts = {}) {
   const score = overallScore(st);
   const fix = pickFix(ctx);
 
-  const fixCard = fix
-    ? h('div', { class: 'card fix' },
-      h('div', { class: 'badge lv-' + lv(fix.id) }, fix.id),
-      h('div', { class: 'fix-text' },
-        h('b', {}, fix.title),
-        h('span', {}, content[fix.id].eg)),
-      h('button', { class: 'round-btn', 'aria-label': 'Practice this sound', onclick: () => ctx.go('round', { soundId: fix.id }) }, icon('mic')))
-    : h('div', { class: 'card fix' }, h('div', { class: 'fix-text' }, h('b', {}, 'Great work!'), h('span', {}, 'Every sound you have practiced is clear. Pick any sound to review.')));
-
   const grid = h('div', { class: 'grid' }, rows.flat().map(id => {
     const has = !!content[id];
     return h('button', {
@@ -68,11 +60,21 @@ export function renderHome(root, ctx, opts = {}) {
     }, id);
   }));
 
-  const n = Math.min(store.roundsToday(), DAILY_ROUNDS), done = store.dayDone();
-  const day = h('div', { class: 'card day' + (done ? ' done' : '') },
-    h('div', { class: 'day-text' }, h('b', {}, done ? 'Done for today!' : `Today: ${n} of ${DAILY_ROUNDS} rounds`),
-      h('span', {}, done ? 'See you tomorrow.' : n ? 'Keep going.' : `Finish ${DAILY_ROUNDS} rounds to complete the day.`)),
-    h('div', { class: 'day-dots' }, Array.from({ length: DAILY_ROUNDS }, (_, i) => h('i', { class: i < n ? 'on' : '' }))));
+  const card = (cls, title, sub, n, max, action, extra) => h('div', { class: 'card act ' + cls },
+    h('div', { class: 'act-top' },
+      h('div', { class: 'act-text' }, h('b', {}, title), h('span', {}, sub)),
+      h('div', { class: 'day-dots', role: 'img', 'aria-label': `${n} of ${max} done today` }, Array.from({ length: max }, (_, i) => h('i', { class: i < n ? 'on' : '' })))),
+    action, extra);
+  const rounds = Math.min(store.roundsToday(), DAILY_ROUNDS), talks = Math.min(store.talksToday(), DAILY_TALKS);
+  const soundCard = card('sound' + (store.dayDone() ? ' done' : ''), 'Sound practice',
+    store.dayDone() ? 'Done for today. See you tomorrow.' : fix ? `${fix.title}: /${fix.id}/ · ${content[fix.id].eg.replace(' · ', ', ')}` : 'Every sound is clear. Pick any sound to review.',
+    rounds, DAILY_ROUNDS,
+    h('button', { class: 'btn start-sound', type: 'button', onclick: () => ctx.go('round', {}) }, store.dayDone() ? 'Done for today' : `Start round ${rounds + 1} of ${DAILY_ROUNDS}`));
+  const talkCard = card('talkcard' + (store.talkDone() ? ' done' : ''), 'Quick Talk',
+    store.talkDone() ? 'Done for today. See you tomorrow.' : 'Answer everyday questions clearly.', talks, DAILY_TALKS,
+    h('button', { class: 'btn start-talk', type: 'button', onclick: () => ctx.go('talk') },
+      store.talkDone() ? 'See today’s answers' : talks ? `Continue with question ${talks + 1}` : `Start ${DAILY_TALKS} questions`),
+    h('button', { class: 'ailink', type: 'button', onclick: () => ctx.go('talksettings') }, getKey() ? 'AI connected. Change key' : 'Connect AI for feedback'));
 
   const legend = h('div', { class: 'legend' }, ['weak', 'almost', 'clear', 'none'].map(k =>
     h('span', {}, h('i', { class: 'dot lv-' + k }), LEVEL_NAME[k])));
@@ -95,11 +97,10 @@ export function renderHome(root, ctx, opts = {}) {
       h('div', { class: 'score' + (score == null ? ' none' : '') }, score == null ? '–' : String(score)),
       spark(store.history())),
     h('div', { class: 'scorelabel' }, scoreLabel(score)),
-    day, fixCard,
+    h('div', { class: 'eyebrow' }, 'TODAY'), soundCard, talkCard,
     h('div', { class: 'eyebrow' }, 'ALL SOUNDS'),
     grid, legend,
-    h('div', { class: 'eyebrow' }, 'MODEL VOICE'), voicePicker(), dbg,
-    h('button', { class: 'fab' + (done ? ' done' : ''), onclick: () => ctx.go('round', {}) }, h('span', { class: 'round-btn big' }, icon(done ? 'check' : 'play')), h('small', {}, done ? 'DONE' : 'PRACTICE'))));
+    h('div', { class: 'eyebrow' }, 'MODEL VOICE'), voicePicker(), dbg));
 
   if (opts.sheet) showSheet(root, ctx, opts.sheet);
   else if (opts.dayDone) showDaySheet(root);

@@ -19,7 +19,7 @@ h2{margin:0}
 .banner{max-width:520px;margin:10px auto 0;padding:10px 14px;border-radius:12px;background:#3a2a0b;color:#ffd9a0;font-size:14px}
 
 /* ---------- Trang chủ ---------- */
-.home{padding:0 18px 130px}
+.home{padding:0 18px 48px}
 .eyebrow{font-size:12px;letter-spacing:.12em;color:var(--muted);font-weight:600;margin:22px 0 8px}
 .scorerow{display:flex;align-items:center;gap:18px}
 .score{font-size:76px;line-height:1;font-weight:700;color:var(--green);letter-spacing:-.03em;min-width:92px}
@@ -58,8 +58,8 @@ h2{margin:0}
 .dot.lv-none{background:#6b6d78}
 .fab{position:fixed;right:max(18px,calc(50% - 242px));bottom:calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:4px;z-index:5}
 .fab small{font-size:11px;font-weight:700;letter-spacing:.1em;color:var(--blue)}
-.voice{display:flex;align-items:center;gap:12px;margin-right:84px}
-.voice-note{margin:8px 84px 0 2px;font-size:13px;color:var(--muted)}
+.voice{display:flex;align-items:center;gap:12px}
+.voice-note{margin:8px 2px 0;font-size:13px;color:var(--muted)}
 .voice select{flex:1;min-width:0;height:46px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface2);color:var(--text);font:inherit}
 .dbg{margin-top:26px;color:var(--muted);font-size:13px}
 .dbg summary{cursor:pointer}
@@ -157,3 +157,54 @@ h2{margin:0}
 
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#2a2b33;color:#fff;padding:12px 16px;border-radius:12px;font-size:14px;max-width:min(92vw,440px);text-align:center;z-index:50}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ---------- Trang chủ: hai phần luyện ---------- */
+.act{padding:16px;border-radius:18px;margin-bottom:12px;display:flex;flex-direction:column;gap:14px}
+.act-top{display:flex;align-items:center;gap:12px}
+.act-text{flex:1;min-width:0}.act-text b{display:block;font-size:19px}.act-text span{color:#9a9ca8;font-size:14px}
+.act .btn{min-height:48px;border-radius:14px;font-size:16px}
+.act.sound .btn{background:#2563eb;color:#fff}
+.act.talkcard{background:#0e2a31}.act.talkcard .act-text span{color:#a5c4cc}
+.act.talkcard .day-dots i{background:#2c5661;border-color:#2c5661}.act .day-dots i.on{background:var(--green)!important;border-color:var(--green)!important}
+.act.talkcard .btn{background:var(--cyan);color:#06252c}
+.act.done .btn{background:rgba(52,211,153,.14);color:var(--green)}
+.ailink{align-self:center;color:#67d8ea;font-size:14px;min-height:32px;margin:-6px 0 -8px}
+
+/* ---------- Quick Talk ---------- */
+:root{--cyan:#22d3ee}
+.round.talk{--accent:var(--cyan)}
+.talkscreen{flex:1;display:flex;flex-direction:column;padding-top:20px}
+.talkscreen h1{font-size:28px;line-height:1.2;margin:0}
+.talkscreen h1.q{font-size:clamp(30px,9vw,36px);line-height:1.18;margin-top:8px}
+.qnum{margin-top:12px;font-size:15px;font-weight:600;color:#67d8ea}
+.meaning{align-self:flex-start;min-height:44px;margin-top:4px;color:#67d8ea;font-size:16px;text-align:left}.meaning:disabled{color:#b4b6c2;font-size:17px}
+.sub{margin:6px 0 0;color:#b4b6c2;font-size:16px}
+.tlabel{font-size:14px;color:#9a9ca8}.talkscreen>.tlabel{margin-top:18px}
+.said{margin:4px 0 0;font-size:18px;line-height:1.45;overflow-wrap:anywhere}
+.mk-bad{color:var(--red);text-decoration:underline;text-underline-offset:4px}.mk-order{color:#fbbf24;text-decoration:underline;text-underline-offset:4px}
+.answerbox{margin-top:16px;background:var(--surface);border-radius:18px;padding:16px}
+.live{margin:6px 0 0;font-size:20px;line-height:1.4}
+.edit{display:block;width:100%;margin-top:8px;border:1.5px solid #4a4c58;border-radius:12px;background:var(--bg);color:var(--text);padding:10px 12px;font:inherit;font-size:18px;line-height:1.4;resize:vertical}
+.bottom{margin-top:auto;padding-top:20px}
+.micarea{display:flex;flex-direction:column;align-items:center;text-align:center}
+.bigmic{width:112px;height:112px;border-radius:50%;display:grid;place-items:center;background:var(--surface2);color:var(--text)}.bigmic .ico{width:40px;height:40px}
+.bigmic[data-state=listening],.bigmic[data-state=hearing]{background:#e11d48;color:#fff;animation:ring 1.2s ease-out infinite}
+.mstate{margin-top:18px;font-size:20px;font-weight:700}.mtip{margin-top:4px;min-height:21px;font-size:15px;color:#9a9ca8}
+.tstack{display:flex;flex-direction:column;gap:12px}.addq{text-align:center;font-size:20px;font-weight:700}
+.tbtns{margin-top:auto;padding-top:20px;display:flex;gap:12px}.tbtns .btn{flex:1;padding:0 8px}
+.btn.talkbtn{background:var(--cyan);color:#06252c}.btn.ghost2{background:#26272f}.btn:disabled{opacity:.45}
+.tcard{margin-top:16px;background:var(--surface);border-radius:18px;padding:4px 16px}
+.crow,.fixrow,.wrow{padding:12px 0;border-bottom:1px solid var(--line)}.crow:last-child,.fixrow:last-child,.wrow:last-child{border-bottom:0}
+.crow{display:flex;gap:12px}.crow>div{flex:1;min-width:0}.crow .ico{width:22px;height:22px;flex:none;color:#fbbf24}.crow .ico.good{color:var(--green)}
+.tcard b{display:block;font-size:16px}.tcard span{font-size:14px;color:#b4b6c2}.fixrow i{font-style:normal}.no{color:var(--red)}.yes{color:var(--green)}
+.wrow{display:flex;align-items:center;gap:12px}.wrow>div{flex:1}
+.better{margin-top:16px;background:#0e2a31;border-radius:18px;padding:16px;display:flex;gap:12px;align-items:flex-start}.better>div:first-child{flex:1}
+.better.col{flex-direction:column;gap:8px}.better .tlabel{color:#a5c4cc}.better p{margin:4px 0 0;font-size:19px;line-height:1.4;font-weight:600}
+.better ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:7px;color:#c4dbe1}.better ol b{color:var(--text)}.better li::marker{color:#67d8ea;font-weight:700}.tip{font-size:18px}
+.hearbtn{width:44px;height:44px;flex:none;border-radius:50%;background:#26272f;color:#c9cad3;display:grid;place-items:center}.better .hearbtn{background:#17424d;color:#67d8ea}
+.tnote{color:#b4b6c2;font-size:15px}
+.sentence.small{margin-top:24px;font-size:clamp(23px,6.6vw,28px);line-height:1.32}
+.talkscreen .tstack.bottom,.talkscreen .tbtns{flex:none}
+.waiting{margin:auto;text-align:center;color:#b4b6c2;font-size:18px}.spin{width:44px;height:44px;margin:0 auto 14px;border-radius:50%;border:4px solid #26272f;border-top-color:var(--cyan);animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.flabel{margin-top:26px;font-size:15px;font-weight:600}
+#aikey{margin-top:8px;height:54px;width:100%;border:1.5px solid #4a4c58;border-radius:14px;background:var(--surface);color:var(--text);padding:0 16px;font:inherit;font-size:17px}

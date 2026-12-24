@@ -6,6 +6,8 @@ Web app tĩnh, chạy trên GitHub Pages. Dùng Safari trên iPhone (cần HTTPS
 - `data/sounds.json` – lưới âm; `data/content.json` – nội dung từng âm (cặp từ, từ, câu).
   Thêm nội dung rồi chạy `node data/validate.mjs` để kiểm tra.
   Từ bắt buộc trong mỗi câu và `data/homophones.json` do `data/build-focus.mjs` tạo ra (cách chạy ghi ở đầu file).
+- `data/talk.json`, `js/talk.js`, `js/ai.js` – Quick Talk: 100 câu hỏi, luồng trả lời, nhận xét qua OpenAI.
+  Khoá API do người dùng nhập trong app, chỉ lưu trong localStorage. KHÔNG bao giờ đưa khoá vào repo.
 - `js/score.js` – chấm điểm từ kết quả nhận dạng giọng nói (hàm thuần, dễ thay bằng engine khác).
 - `speechtest.html` – trang thử nhận dạng giọng nói. `classic/` – bản shadowing đầu tiên.
 

@@ -25,7 +25,7 @@ export function cancelListen() {
 }
 
 /** Trả về {status, alts, error}. status: ok | nospeech | deaf | denied | micbusy | unsupported | cancelled | error */
-export async function listen({ maxMs = 12000, onState = () => {} } = {}) {
+export async function listen({ maxMs = 12000, onState = () => {}, onText } = {}) {
   cancelListen();
   return new Promise(resolve => {
     if (!SR) return resolve({ status: 'unsupported', alts: [] });
@@ -34,20 +34,22 @@ export async function listen({ maxMs = 12000, onState = () => {} } = {}) {
     const t0 = Date.now(), ev = [];
     const mark = n => ev.push(`${n} ${((Date.now() - t0) / 1000).toFixed(1)}s`);
     r.lang = 'en-US'; r.interimResults = true; r.maxAlternatives = 5; r.continuous = false;
-    let alts = [], done = false, heardSpeech = false, timer;
+    let alts = [], full = '', done = false, heardSpeech = false, timer;
     const finish = (status, error) => {
       if (done) return; done = true; clearTimeout(timer);
       if (cur === r) cur = null;
       if (status === 'ok' || heardSpeech) silent = 0;
       else if (status === 'nospeech' && ++silent >= 2) status = 'deaf';
       dbg(`ASR ${status}${error ? ' (' + error + ')' : ''}: ` + alts.map(a => `${a.text} ${Math.round((a.conf || 0) * 100)}%`).join(' | ') + ` [${ev.join(', ')}, end ${((Date.now() - t0) / 1000).toFixed(1)}s]`);
-      resolve({ status, alts, error });
+      resolve({ status, alts, error, text: full });
     };
     r.onaudiostart = () => { mark('audio'); onState('listening'); };
     r.onspeechstart = () => { heardSpeech = true; mark('speech'); onState('hearing'); };
     r.onresult = e => {
       const res = e.results[e.results.length - 1];
       alts = [...res].map(a => ({ text: a.transcript, conf: a.confidence }));
+      full = [...e.results].map(x => x[0].transcript.trim()).join(' ');
+      onText?.(full);
     };
     r.onerror = e => {
       if (r._cancelled) return finish('cancelled');

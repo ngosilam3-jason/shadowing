@@ -1,12 +1,14 @@
 // Tiến độ lưu trong localStorage của trình duyệt (không gửi đi đâu).
 const KEY = 'pronounce.v1';
-const blank = () => ({ sounds: {}, history: [], saved: [], rounds: 0, seen: {}, day: { d: '', n: 0 } });
+const blank = () => ({ sounds: {}, history: [], saved: [], rounds: 0, seen: {}, day: { d: '', n: 0 }, talk: { d: '', n: 0, items: [], cur: '', noAI: false } });
 let data = blank();
 try { data = { ...blank(), ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) { /* dữ liệu hỏng → bắt đầu lại */ }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { /* bỏ qua */ } };
 
 /** Số round tối đa mỗi ngày (ngày tính theo giờ trên máy). */
 export const DAILY_ROUNDS = 3;
+/** Số câu hỏi Quick Talk mỗi ngày. */
+export const DAILY_TALKS = 3;
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
 
 export const store = {
@@ -14,6 +16,17 @@ export const store = {
   dayDone() { return this.roundsToday() >= DAILY_ROUNDS; },
   /** Chỉ gọi khi hoàn thành cả round; round bỏ dở không tính. */
   finishRound() { data.day = { d: today(), n: this.roundsToday() + 1 }; save(); return data.day.n; },
+  talksToday: () => (data.talk.d === today() ? data.talk.n : 0),
+  talkDone() { return this.talksToday() >= DAILY_TALKS; },
+  talkItems: () => (data.talk.d === today() ? data.talk.items : []),
+  talkCurrent: () => data.talk.cur,
+  setTalkCurrent(q) { data.talk.cur = q; save(); },
+  skipAI() { data.talk.noAI = true; save(); },
+  aiSkipped: () => data.talk.noAI,
+  finishTalk(item) {
+    data.talk = { ...data.talk, d: today(), n: this.talksToday() + 1, items: [...this.talkItems(), item], cur: '' };
+    save();
+  },
   sounds: () => data.sounds,
   history: () => data.history,
   /** kind: 'word' | 'echo'. miss = câu gần nhất của âm này bị sai → ưu tiên ở lượt sau. */
@@ -45,5 +58,5 @@ export const store = {
     save();
     return i < 0;
   },
-  reset() { data = { ...blank(), saved: data.saved, seen: data.seen, day: data.day }; save(); } // giữ câu đã lưu và lịch sử chống lặp,
+  reset() { data = { ...blank(), saved: data.saved, seen: data.seen, day: data.day, talk: data.talk }; save(); } // giữ câu đã lưu và lịch sử chống lặp,
 };

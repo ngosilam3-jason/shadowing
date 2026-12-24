@@ -68,7 +68,7 @@ function micButton() {
   return { btn, set, el: h('div', { class: 'mic-wrap' }, btn, label) };
 }
 
-const MSG = {
+export const MSG = {
   nospeech: "I didn't hear anything. Tap Start and speak after the model.",
   deaf: 'Safari’s speech recognition is stuck (a known iPhone bug), it’s not your voice. Close Safari completely: open the app switcher, swipe Safari up, then open this page again.',
   denied: 'Microphone access is blocked. In Safari tap "aA" in the address bar → Website Settings → Microphone → Allow.',
@@ -118,7 +118,7 @@ async function hearItem(body, it, ctrl) {
 /* ---------- chặng 2 và 3: đọc mẫu → nghe bạn → chấm → tự sang mục sau ----------
    Bấm Start một lần cho cả chặng (ctrl.auto). Mỗi lần nghe luôn đứng ngay sau một lần đọc mẫu, và không bao giờ
    bị ngắt giữa chừng (Skip bị khoá khi micro mở) → tránh lỗi Safari mô tả trong speech.js. */
-async function speakItem(ctrl, { text, rate, maxMs, mount, onModelDone = () => {}, grade, failMs }) {
+export async function speakItem(ctrl, { text, rate, maxMs, mount, onModelDone = () => {}, grade, failMs }) {
   const mic = micButton();
   const feed = h('div', { class: 'feed' });
   let finished = false, final = null, resolveFn, startFn;
