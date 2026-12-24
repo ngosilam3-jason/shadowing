@@ -24,24 +24,31 @@ export function cancelListen() {
   if (cur) { cur._cancelled = true; try { cur.abort(); } catch (e) { /* bỏ qua */ } }
 }
 
-/** Trả về {status, alts, error}. status: ok | nospeech | deaf | denied | micbusy | unsupported | cancelled | error */
-export async function listen({ maxMs = 12000, onState = () => {}, onText } = {}) {
+/** Chờ phiên nghe đang chạy tự kết thúc (không cắt ngang, xem ghi chú ở trên). */
+async function settle(ms = 6000) {
+  const r = cur;
+  if (r && !r._cancelled) await Promise.race([r._ended, new Promise(res => setTimeout(res, ms))]);
+}
+
+/** quietMs: dừng nếu quá lâu mà chưa nghe thấy gì. Trả về {status, alts, error, text, stuck}. status: ok | nospeech | deaf | denied | micbusy | unsupported | cancelled | error */
+export async function listen({ maxMs = 12000, quietMs = 0, onState = () => {}, onText } = {}) {
   cancelListen();
   return new Promise(resolve => {
     if (!SR) return resolve({ status: 'unsupported', alts: [] });
     const r = new SR();
     cur = r;
+    r._ended = new Promise(res => { r._end = res; });
     const t0 = Date.now(), ev = [];
     const mark = n => ev.push(`${n} ${((Date.now() - t0) / 1000).toFixed(1)}s`);
     r.lang = 'en-US'; r.interimResults = true; r.maxAlternatives = 5; r.continuous = false;
-    let alts = [], full = '', done = false, heardSpeech = false, timer;
+    let alts = [], full = '', done = false, heardSpeech = false, stuck = false, timer, quiet;
     const finish = (status, error) => {
-      if (done) return; done = true; clearTimeout(timer);
+      if (done) return; done = true; clearTimeout(timer); clearTimeout(quiet); r._end();
       if (cur === r) cur = null;
       if (status === 'ok' || heardSpeech) silent = 0;
       else if (status === 'nospeech' && ++silent >= 2) status = 'deaf';
       dbg(`ASR ${status}${error ? ' (' + error + ')' : ''}: ` + alts.map(a => `${a.text} ${Math.round((a.conf || 0) * 100)}%`).join(' | ') + ` [${ev.join(', ')}, end ${((Date.now() - t0) / 1000).toFixed(1)}s]`);
-      resolve({ status, alts, error, text: full });
+      resolve({ status, alts, error, text: full, stuck });
     };
     r.onaudiostart = () => { mark('audio'); onState('listening'); };
     r.onspeechstart = () => { heardSpeech = true; mark('speech'); onState('hearing'); };
@@ -64,12 +71,54 @@ export async function listen({ maxMs = 12000, onState = () => {}, onText } = {})
       finish(alts.length ? 'ok' : 'nospeech');
     };
     // Chỉ dừng cưỡng bức khi quá lâu; nếu sau đó vẫn không có sự kiện end thì tự kết thúc để giao diện không treo.
-    timer = setTimeout(() => {
+    const force = () => {
+      stuck = true;
       try { r.stop(); } catch (e) { /* bỏ qua */ }
       setTimeout(() => finish(alts.length ? 'ok' : 'nospeech', 'timeout'), 1500);
-    }, maxMs);
+    };
+    timer = setTimeout(force, maxMs);
+    if (quietMs) quiet = setTimeout(() => { if (!heardSpeech && !alts.length) force(); }, quietMs);
     try { r.start(); onState('starting'); } catch (e) { finish('error', e.message); }
   });
+}
+
+/**
+ * Nghe tới khi người dùng bấm dừng. Safari tự kết thúc phiên mỗi khi người nói ngừng một chút, nên ở đây nối nhiều phiên:
+ * phiên trước tự hết → phát một tiếng rất nhỏ (để tránh lỗi Safari) → mở phiên mới. Không bao giờ cắt ngang một phiên.
+ * Trả về {done, stop}; done cho ra {text, status, error, quiet}.
+ */
+const MAX_EMPTY = 6; // số phiên im lặng liên tiếp trước khi tự dừng, để mic không bật mãi
+export function listenLong({ onState = () => {}, onText = () => {} } = {}) {
+  let stopped = false, heard = false, text = '', now = '', wake;
+  const stopP = new Promise(r => { wake = r; });
+  const join = (a, b) => [a, b].filter(Boolean).join(' ');
+  const done = (async () => {
+    let empty = 0, parts = 0, last = { status: 'nospeech' };
+    while (!stopped && !document.hidden) {
+      if (parts++) {
+        onState('resume');
+        // Im lặng cả một phiên thì nhắc thành tiếng một lần; còn lại chỉ phát tiếng rất nhỏ và nhanh.
+        await (empty === 1 ? speak('Go on.', 0.9) : speak('a', 2, 0.01));
+        if (stopped || document.hidden) break;
+      }
+      heard = false; now = '';
+      const session = listen({ maxMs: 60000, quietMs: 20000,
+        onState: s => { if (s === 'hearing') heard = true; if (!stopped) onState(s); },
+        onText: t => { heard = true; now = t; if (!stopped) onText(join(text, t)); } });
+      // Bấm dừng khi đang nói dở: chờ Safari trả nốt chữ. Bấm dừng lúc im lặng: xong ngay, phiên này tự hết sau.
+      const res = await Promise.race([session, stopP.then(() => (heard ? new Promise(r => setTimeout(r, 5000)) : null))]);
+      if (!res) { text = join(text, now); break; }
+      last = res;
+      if (res.status === 'ok') { text = join(text, res.text || res.alts[0]?.text || ''); empty = 0; onText(text); }
+      else if (res.status === 'nospeech' || res.status === 'deaf') { empty += res.stuck ? 3 : 1; if (empty >= MAX_EMPTY) break; }
+      else break;
+    }
+    dbg(`Long answer: ${parts} part(s), ${stopped ? 'stopped by user' : 'ended: ' + last.status}`);
+    const auto = !stopped && empty >= MAX_EMPTY;
+    if (text || !auto) { silent = 0; if (last.status === 'deaf') last.status = 'nospeech'; } // ngừng để nghĩ, không phải mic bị kẹt
+    return { text, status: last.status, error: last.error, quiet: auto };
+  })();
+  return { done, stop() { if (stopped) return; stopped = true; if (heard) onState('finishing'); wake(); } };
 }
 
 /* ---------- giọng đọc mẫu ---------- */
@@ -127,13 +176,14 @@ if (window.speechSynthesis) {
 }
 
 let ttsLogged = false;
-export function speak(text, rate = 0.9) {
+export async function speak(text, rate = 0.9, volume = 1) {
+  if (cur && !cur._cancelled) await settle(); // phát tiếng khi mic còn mở sẽ làm hỏng nhận dạng
   return new Promise(res => {
     const synth = window.speechSynthesis;
     if (!synth) return res(false);
     if (synth.speaking || synth.pending) synth.cancel();
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'en-US'; u.rate = rate;
+    u.lang = 'en-US'; u.rate = rate; u.volume = volume;
     if (!voice) voice = pickVoice();
     if (voice) u.voice = voice;
     let done = false;

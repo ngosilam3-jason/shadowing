@@ -1,6 +1,6 @@
 // Quick Talk: trả lời câu hỏi đời thường. Thứ tự nhận xét: ý → ngữ pháp → phát âm.
 import { h, icon, shuffle, toast } from './dom.js';
-import { listen, cancelListen, speak, stopSpeak, dbg } from './speech.js';
+import { listenLong, cancelListen, speak, stopSpeak, dbg } from './speech.js';
 import { scoreSentence } from './score.js';
 import { store, DAILY_TALKS } from './store.js';
 import { speakItem, MSG } from './round.js';
@@ -105,7 +105,9 @@ export async function startTalk(root, ctx) {
     const mic = h('div', { class: 'bigmic' }, icon('mic'));
     const state = h('div', { class: 'mstate' });
     const tip = h('div', { class: 'mtip' });
-    const micArea = h('div', { class: 'micarea' }, mic, state, tip);
+    let session = null;
+    const finish = btn('talkbtn finish', 'I’m finished', () => { finish.disabled = true; session?.stop(); });
+    const micArea = h('div', { class: 'micarea' }, mic, state, tip, finish);
     const go = btn('talkbtn', 'Check my answer', () => { text = edit.value.trim(); if (text) resolve(text); });
     const more = btn('ghost2', 'Add more', () => turn('Go on.'));
     const start = btn('talkbtn', 'Start', () => turn(q.q));
@@ -115,23 +117,29 @@ export async function startTalk(root, ctx) {
       if (ctrl.aborted) return;
       mic.dataset.state = s;
       mic.replaceChildren(icon(s === 'prompt' ? 'speaker' : 'mic'));
-      state.textContent = { prompt: 'Listen…', starting: 'Get ready…', listening: 'Speak now', hearing: 'Listening…' }[s] || '';
-      tip.textContent = s === 'prompt' ? '' : 'Take your time. You can add more after a pause.';
+      state.textContent = { prompt: 'Listen…', starting: 'Get ready…', listening: 'Speak now', hearing: 'Listening…', resume: 'Still listening…', finishing: 'Finishing…' }[s] || '';
+      tip.textContent = ['prompt', 'finishing'].includes(s) ? '' : 'Pauses are fine. Tap the button when you finish.';
     };
     async function turn(prompt) {
       text = edit.hidden ? text : edit.value.trim();
       msg.textContent = ''; actions.hidden = true; micArea.hidden = false;
       edit.hidden = true; live.hidden = false; live.textContent = text; label.textContent = 'You\'re saying'; box.hidden = !text;
+      finish.hidden = true;
       setMic('prompt');
       // Luôn đọc một câu ngay trước khi nghe (tránh lỗi Safari, xem speech.js).
       if (!await speak(prompt, 0.9) && !ctrl.aborted) toast('The voice did not play. Turn off Silent Mode and check the volume.');
       if (ctrl.aborted) return;
       const before = text;
       const join = t => [before, t].filter(Boolean).join(' ');
-      const res = await listen({ maxMs: 60000, onState: setMic, onText: t => { box.hidden = false; live.textContent = join(t); } });
+      session = listenLong({ onState: setMic, onText: t => { box.hidden = false; live.textContent = join(t); live.scrollIntoView({ block: 'nearest' }); } });
+      finish.disabled = false; finish.hidden = false;
+      const res = await session.done;
+      finish.hidden = true;
       if (ctrl.aborted) return;
-      if (res.status === 'ok') text = join(res.text || res.alts[0]?.text || '');
-      else msg.textContent = (MSG[res.status] || `Error: ${res.error || res.status}`).replace('Tap Start and speak after the model.', 'Tap the button and speak after the voice.');
+      text = join(res.text);
+      const failed = !['ok', 'nospeech', 'deaf'].includes(res.status);
+      if (failed || !res.text) msg.textContent = (MSG[res.status] || (res.status === 'ok' ? MSG.nospeech : `Error: ${res.error || res.status}`)).replace('Tap Start and speak after the model.', 'Tap the button and speak after the voice.');
+      else if (res.quiet) msg.textContent = 'It was quiet for a while, so the microphone turned off. Tap “Add more” to continue.';
       micArea.hidden = true; actions.hidden = false; live.hidden = true;
       if (text) {
         box.hidden = false; edit.hidden = false; edit.value = text; label.textContent = 'Your answer. Tap to fix words Safari got wrong.';
