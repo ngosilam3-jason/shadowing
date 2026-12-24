@@ -241,7 +241,7 @@ export function renderTalkDone(root, ctx) {
 /* ---------- kết nối AI ---------- */
 export function renderTalkSettings(root, ctx, { then } = {}) {
   const has = !!getKey();
-  const input = h('input', { id: 'aikey', type: 'password', placeholder: has ? 'Saved. Paste a new key to replace it' : 'sk-…', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false' });
+  const input = h('input', { id: 'aikey', type: 'password', placeholder: has ? 'Saved. Paste a new key to replace it' : 'Paste your key here', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false' });
   const msg = h('p', { class: 'feed' });
   const leave = () => ctx.go(then || 'home');
   const save = btn('talkbtn', has ? 'Save new key' : 'Save and test', async () => {
@@ -255,9 +255,12 @@ export function renderTalkSettings(root, ctx, { then } = {}) {
   root.replaceChildren(h('div', { class: 'round talk' }, h('div', { class: 'top' }, h('button', { class: 'x', type: 'button', 'aria-label': 'Close', onclick: () => ctx.go('home') }, '✕')),
     h('div', { class: 'talkscreen' },
       h('h1', { class: 'q' }, 'Connect the AI that corrects you'),
-      h('p', { class: 'sub' }, 'Paste your OpenAI API key once. Quick Talk uses it to check your ideas, grammar and word choice.'),
-      h('label', { for: 'aikey', class: 'flabel' }, 'OpenAI API key'), input, msg,
-      h('div', { class: 'tcard' }, fact('Your key stays in this browser', 'It is not saved on GitHub. Use a key made only for this app.'), fact('Your answers go to OpenAI as text', 'Quick Talk does not send them your voice.'), fact('OpenAI charges for each use', 'Set a monthly spending limit in your OpenAI account.')),
+      h('p', { class: 'sub' }, 'Quick Talk uses Google Gemini to check your ideas, grammar and word choice. It is free and needs no bank card.'),
+      h('ol', { class: 'steps' },
+        h('li', {}, h('a', { href: 'https://aistudio.google.com/apikey', target: '_blank', rel: 'noopener' }, 'Open Google AI Studio'), ' and sign in.'),
+        h('li', {}, 'Create an API key and copy it.'), h('li', {}, 'Come back here and paste it. You do this only once.')),
+      h('label', { for: 'aikey', class: 'flabel' }, 'Gemini API key'), input, msg,
+      h('div', { class: 'tcard' }, fact('Your key stays in this browser', 'It is not saved on GitHub. Do not share it.'), fact('Google can read your answers', 'On the free plan, Google may use them to improve its products. Do not say private things.'), fact('Your voice is not sent to Google', 'Quick Talk sends only the text of your answer.')),
       h('div', { class: 'tstack bottom' }, save, has
         ? btn('ghost', 'Remove my key', () => { if (confirm('Remove the API key from this browser?')) { setKey(''); ctx.go('home'); } })
         : btn('ghost', 'Use sample answers instead', () => { store.skipAI(); leave(); })))));

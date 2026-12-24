@@ -1,10 +1,10 @@
-// Gọi OpenAI để nhận xét câu trả lời trong Quick Talk.
+// Gọi AI để nhận xét câu trả lời trong Quick Talk. Mặc định là Gemini (có gói miễn phí, không cần thẻ);
+// nếu người dùng dán khoá OpenAI (bắt đầu bằng "sk-") thì dùng OpenAI.
 // Khoá API chỉ nằm trong localStorage của trình duyệt này: không ghi vào nhật ký, không đưa lên GitHub.
 import { dbg } from './speech.js';
 
 const KEY = 'pronounce.openai';
-const MODELS = ['gpt-5.4-mini', 'gpt-5-mini'];
-const BASE = 'https://api.openai.com/v1/';
+const isOpenAI = key => /^sk-/.test(key);
 
 export const getKey = () => { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } };
 export const setKey = k => { try { if (k) localStorage.setItem(KEY, k); else localStorage.removeItem(KEY); } catch (e) { /* bỏ qua */ } };
@@ -42,57 +42,69 @@ Rules:
 
 export class AIError extends Error { constructor(code, message) { super(message); this.code = code; } }
 const TEXT = {
-  auth: 'OpenAI did not accept your API key. Check it and paste it again.',
-  quota: 'Your OpenAI account has no credit left. Add credit on the OpenAI billing page, then try again.',
-  rate: 'OpenAI is busy right now. Wait a minute, then try again.',
-  network: 'Could not reach OpenAI. Check your internet connection, then try again.',
-  timeout: 'OpenAI took too long to answer. Try again.',
+  auth: 'This API key does not work. Check that you copied all of it, then paste it again.',
+  region: 'This AI service is not available in your country or on this network.',
+  quota: 'Your account has no credit left. Add credit, or use a free Gemini key instead.',
+  rate: 'You reached the free limit for now. Wait a minute and try again. If it still fails, try tomorrow.',
+  busy: 'The AI service is busy right now. Wait a minute, then try again.',
+  network: 'Could not reach the AI service. Check your internet connection, then try again.',
+  timeout: 'The AI took too long to answer. Try again.',
   bad: 'The AI sent an answer the app could not read. Try again.',
 };
-const fail = (code, detail) => { dbg(`AI error: ${code}${detail ? ' · ' + detail : ''}`); return new AIError(code, TEXT[code] || `OpenAI returned an error (${detail || code}).`); };
+const fail = (code, detail) => { dbg(`AI error: ${code}${detail ? ' · ' + detail : ''}`); return new AIError(code, TEXT[code] || `The AI service returned an error (${detail || code}).`); };
 
-const body = {
-  responses: (model, sys, user, schema) => ({
-    model, store: false, reasoning: { effort: 'low' },
-    input: [{ role: 'system', content: sys }, { role: 'user', content: user }],
-    ...(schema && { text: { format: { type: 'json_schema', name: 'review', strict: true, schema } } }),
-  }),
-  'chat/completions': (model, sys, user, schema) => ({
-    model, store: false, reasoning_effort: 'low',
-    messages: [{ role: 'system', content: sys }, { role: 'user', content: user }],
-    ...(schema && { response_format: { type: 'json_schema', json_schema: { name: 'review', strict: true, schema } } }),
-  }),
-};
-const readText = {
-  responses: d => (d.output || []).filter(o => o.type === 'message').flatMap(o => o.content || []).filter(c => c.type === 'output_text').map(c => c.text).join(''),
-  'chat/completions': d => d.choices?.[0]?.message?.content || '',
-};
+/* Mỗi phần tử là một cách gọi; lỗi "có thể thử cách khác" thì chuyển sang phần tử kế tiếp. */
+function geminiPlans(key, sys, user, schema) {
+  const make = (model, format) => ({
+    model, url: `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+    headers: { 'x-goog-api-key': key },
+    body: { systemInstruction: { parts: [{ text: sys }] }, contents: [{ role: 'user', parts: [{ text: user }] }], ...(schema && { generationConfig: format }) },
+    read: d => (d.candidates?.[0]?.content?.parts || []).filter(x => !x.thought).map(x => x.text || '').join(''),
+  });
+  const now = { responseFormat: { text: { mimeType: 'application/json', schema } } };
+  const old = { responseMimeType: 'application/json', responseJsonSchema: schema }; // tên trường cũ, dự phòng
+  return [make('gemini-3.8-flash', now), make('gemini-3.6-flash', now), make('gemini-3.5-flash-lite', now), ...(schema ? [make('gemini-3.5-flash-lite', old)] : [])];
+}
+function openaiPlans(key, sys, user, schema) {
+  const headers = { Authorization: 'Bearer ' + key };
+  const msgs = [{ role: 'system', content: sys }, { role: 'user', content: user }];
+  const responses = model => ({ model, headers, url: 'https://api.openai.com/v1/responses',
+    body: { model, store: false, reasoning: { effort: 'low' }, input: msgs, ...(schema && { text: { format: { type: 'json_schema', name: 'review', strict: true, schema } } }) },
+    read: d => (d.output || []).filter(o => o.type === 'message').flatMap(o => o.content || []).filter(c => c.type === 'output_text').map(c => c.text).join('') });
+  const chat = model => ({ model, headers, url: 'https://api.openai.com/v1/chat/completions',
+    body: { model, store: false, reasoning_effort: 'low', messages: msgs, ...(schema && { response_format: { type: 'json_schema', json_schema: { name: 'review', strict: true, schema } } }) },
+    read: d => d.choices?.[0]?.message?.content || '' });
+  return [responses('gpt-5.4-mini'), responses('gpt-5-mini'), chat('gpt-5.4-mini'), chat('gpt-5-mini')];
+}
+
+/** Phân loại lỗi HTTP: [mã, có nên thử cách khác không]. */
+function classify(status, d) {
+  const e = d.error || {}, text = `${e.code || ''} ${e.type || ''} ${e.status || ''} ${e.message || ''} ${JSON.stringify(e.details || '')}`;
+  if (status === 401 || /API_KEY_INVALID|API key not valid|API key expired/i.test(text)) return ['auth', false];
+  if (/location is not supported|unsupported_country/i.test(text)) return ['region', false];
+  if (/insufficient_quota|billing_hard/i.test(text)) return ['quota', false];
+  if (status === 429) return ['rate', true];
+  if (status >= 500) return ['busy', true];
+  return ['http', true];
+}
 
 async function call(sys, user, schema, key = getKey()) {
   let last;
-  for (const api of Object.keys(body)) {        // đường chính lỗi kết nối → thử đường còn lại
-    for (const model of MODELS) {               // tài khoản không có mô hình đầu → thử mô hình sau
-      const t0 = Date.now(), ac = new AbortController(), timer = setTimeout(() => ac.abort(), 45000);
-      try {
-        const r = await fetch(BASE + api, {
-          method: 'POST', signal: ac.signal,
-          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key },
-          body: JSON.stringify(body[api](model, sys, user, schema)),
-        });
-        const d = await r.json().catch(() => ({}));
-        if (r.ok) { dbg(`AI ok: ${model}, ${((Date.now() - t0) / 1000).toFixed(1)}s`); return readText[api](d); }
-        const code = d.error?.code || d.error?.type || '';
-        if (r.status === 401) throw fail('auth');
-        if (r.status === 429) throw fail(/quota|billing/i.test(code) ? 'quota' : 'rate');
-        last = fail('http', `${r.status} ${code}`);
-        if (!(r.status === 404 || r.status === 403 || /model/i.test(code))) throw last;
-      } catch (e) {
-        if (e instanceof AIError) throw e;
-        last = fail(e.name === 'AbortError' ? 'timeout' : 'network');
-        if (e.name === 'AbortError') throw last;
-        break;
-      } finally { clearTimeout(timer); }
-    }
+  for (const plan of (isOpenAI(key) ? openaiPlans : geminiPlans)(key, sys, user, schema)) {
+    const t0 = Date.now(), ac = new AbortController(), timer = setTimeout(() => ac.abort(), 45000);
+    try {
+      const r = await fetch(plan.url, { method: 'POST', signal: ac.signal, headers: { 'Content-Type': 'application/json', ...plan.headers }, body: JSON.stringify(plan.body) });
+      const d = await r.json().catch(() => ({}));
+      if (r.ok) { dbg(`AI ok: ${plan.model}, ${((Date.now() - t0) / 1000).toFixed(1)}s`); return plan.read(d); }
+      const [code, retry] = classify(r.status, d);
+      const err = fail(code, `${plan.model} ${r.status} ${d.error?.status || d.error?.code || ''}`);
+      if (!last || code !== 'http') last = err; // giữ lỗi có ý nghĩa nhất để báo cho người dùng
+      if (!retry) throw err;
+    } catch (e) {
+      if (e instanceof AIError) throw e;
+      if (e.name === 'AbortError') throw fail('timeout', plan.model);
+      last = last || fail('network', plan.model);
+    } finally { clearTimeout(timer); }
   }
   throw last;
 }
