@@ -110,7 +110,9 @@ export async function startTalk(root, ctx) {
     const micArea = h('div', { class: 'micarea' }, mic, state, tip, finish);
     const go = btn('talkbtn', 'Check my answer', () => { text = edit.value.trim(); if (text) resolve(text); });
     const more = btn('ghost2', 'Add more', () => turn('Go on.'));
-    const start = btn('talkbtn', 'Start', () => turn(q.q));
+    const start = btn('talkbtn rec', 'Start recording', () => turn(''));
+    const again = btn('ghost2', 'Hear the question again', () => read());
+    const ready = () => { micArea.hidden = true; actions.hidden = false; actions.replaceChildren(h('div', { class: 'addq' }, 'Take a moment to think'), again, start); };
     const actions = h('div', { class: 'tstack' });
 
     const setMic = s => {
@@ -118,16 +120,23 @@ export async function startTalk(root, ctx) {
       mic.dataset.state = s;
       mic.replaceChildren(icon(s === 'prompt' ? 'speaker' : 'mic'));
       state.textContent = { prompt: 'Listen…', starting: 'Get ready…', listening: 'Speak now', hearing: 'Listening…', resume: 'Still listening…', finishing: 'Finishing…' }[s] || '';
-      tip.textContent = ['prompt', 'finishing'].includes(s) ? '' : 'Pauses are fine. Tap the button when you finish.';
+      tip.textContent = ['prompt', 'starting', 'finishing'].includes(s) ? '' : 'Pauses are fine. Tap the button when you finish.';
     };
+    /** Đọc câu hỏi rồi dừng, để người dùng nghĩ và tự bấm thu âm. */
+    async function read() {
+      msg.textContent = ''; box.hidden = true; actions.hidden = true; micArea.hidden = false; finish.hidden = true;
+      setMic('prompt');
+      if (!await speak(q.q, 0.9) && !ctrl.aborted) toast('The voice did not play. Turn off Silent Mode and check the volume.');
+      if (!ctrl.aborted) ready();
+    }
     async function turn(prompt) {
       text = edit.hidden ? text : edit.value.trim();
       msg.textContent = ''; actions.hidden = true; micArea.hidden = false;
       edit.hidden = true; live.hidden = false; live.textContent = text; label.textContent = 'You\'re saying'; box.hidden = !text;
       finish.hidden = true;
-      setMic('prompt');
-      // Luôn đọc một câu ngay trước khi nghe (tránh lỗi Safari, xem speech.js).
-      if (!await speak(prompt, 0.9) && !ctrl.aborted) toast('The voice did not play. Turn off Silent Mode and check the volume.');
+      setMic(prompt ? 'prompt' : 'starting');
+      // Luôn phát một tiếng ngay trước khi nghe (tránh lỗi Safari, xem speech.js); bấm thu âm thì chỉ là tiếng rất nhỏ.
+      if (!await (prompt ? speak(prompt, 0.9) : speak('a', 2, 0.01)) && prompt && !ctrl.aborted) toast('The voice did not play. Turn off Silent Mode and check the volume.');
       if (ctrl.aborted) return;
       const before = text;
       const join = t => [before, t].filter(Boolean).join(' ');
@@ -138,17 +147,17 @@ export async function startTalk(root, ctx) {
       if (ctrl.aborted) return;
       text = join(res.text);
       const failed = !['ok', 'nospeech', 'deaf'].includes(res.status);
-      if (failed || !res.text) msg.textContent = (MSG[res.status] || (res.status === 'ok' ? MSG.nospeech : `Error: ${res.error || res.status}`)).replace('Tap Start and speak after the model.', 'Tap the button and speak after the voice.');
+      if (failed || !res.text) msg.textContent = (MSG[res.status] || (res.status === 'ok' ? MSG.nospeech : `Error: ${res.error || res.status}`)).replace('Tap Start and speak after the model.', 'Tap Start recording, then speak.');
       else if (res.quiet) msg.textContent = 'It was quiet for a while, so the microphone turned off. Tap “Add more” to continue.';
       micArea.hidden = true; actions.hidden = false; live.hidden = true;
       if (text) {
         box.hidden = false; edit.hidden = false; edit.value = text; label.textContent = 'Your answer. Tap to fix words Safari got wrong.';
         go.disabled = false;
         actions.replaceChildren(h('div', { class: 'addq' }, 'Anything to add?'), more, go);
-      } else { box.hidden = true; actions.replaceChildren(start); }
+      } else { box.hidden = true; ready(); }
     }
     show(h('div', { class: 'qnum' }, `Question ${n + 1} of ${DAILY_TALKS}`), h('h1', { class: 'q' }, q.q), vi, box, msg, h('div', { class: 'bottom' }, micArea, actions));
-    turn(q.q);
+    read();
     const r = await Promise.race([done, ctrl.p]);
     if (!ctrl.aborted) dbg(`TALK answer: ${r}`);
     return ctrl.aborted ? '' : r;
@@ -158,9 +167,10 @@ export async function startTalk(root, ctx) {
   async function check(q, answer) {
     for (;;) {
       const note = h('p', {}, 'Reading your answer…');
+      const longer = setTimeout(() => { note.textContent = 'Still reading your answer…'; }, 10000);
       show(h('div', { class: 'waiting' }, h('div', { class: 'spin' }), note));
       try {
-        const r = await Promise.race([review(q.q, answer, () => { note.textContent = 'The AI is busy. Trying again…'; }), ctrl.p]);
+        const r = await Promise.race([review(q.q, answer, waiting => { clearTimeout(longer); note.textContent = waiting ? 'The AI is busy. Trying again in a few seconds…' : 'Reading your answer…'; }), ctrl.p]);
         return ctrl.aborted ? null : r;
       } catch (e) {
         if (ctrl.aborted) return null;
@@ -168,7 +178,7 @@ export async function startTalk(root, ctx) {
           h('h1', {}, 'The AI could not check your answer'), h('p', { class: 'said' }, e.message), e.tries ? h('p', { class: 'tnote' }, 'Details: ' + e.tries) : null,
           h('div', { class: 'tstack bottom' }, btn('ghost2', 'Use the sample answer', () => done('sample')), btn('talkbtn', 'Try again', () => done('retry')))]);
         if (go !== 'retry') return null;
-      }
+      } finally { clearTimeout(longer); }
     }
   }
 

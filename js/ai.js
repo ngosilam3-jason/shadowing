@@ -55,13 +55,14 @@ const fail = (code, detail) => { dbg(`AI error: ${code}${detail ? ' · ' + detai
 
 /* Mỗi phần tử là một cách gọi; lỗi "có thể thử cách khác" thì chuyển sang phần tử kế tiếp. */
 function geminiPlans(key, sys, user, schema) {
-  // Thử lần lượt: tên trường mới, tên trường cũ, rồi không dùng schema (mô tả JSON trong lời nhắc).
+  // Bớt thời gian "nghĩ" của mô hình để trả lời nhanh hơn. Thử lần lượt: tên trường mới, tên trường cũ, rồi không dùng schema (mô tả JSON trong lời nhắc).
   const formats = schema ? [
+    { generationConfig: { responseFormat: { text: { mimeType: 'application/json', schema } }, thinkingConfig: { thinkingLevel: 'low' } } },
     { generationConfig: { responseFormat: { text: { mimeType: 'application/json', schema } } } },
     { generationConfig: { responseMimeType: 'application/json', responseJsonSchema: schema } },
     { plain: true }] : [{}];
   const make = (model, { plain, ...extra }) => ({
-    model, timeout: 25000, url: `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+    model, timeout: 30000, hedge: 8000, url: `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
     headers: { 'x-goog-api-key': key },
     body: { systemInstruction: { parts: [{ text: plain ? `${sys}\n\nReply with only one JSON object that follows this JSON schema:\n${JSON.stringify(schema)}` : sys }] }, contents: [{ role: 'user', parts: [{ text: user }] }], ...extra },
     read: d => (d.candidates?.[0]?.content?.parts || []).filter(x => !x.thought).map(x => x.text || '').join(''),
@@ -96,44 +97,87 @@ const PAUSES = [2000, 5000]; // chờ giữa các vòng khi mọi mô hình đ�
 const MAX_TOTAL = 80000;
 const RANK = ['http', 'network', 'timeout', 'busy', 'rate']; // lỗi nào đáng báo hơn
 
+const slowModels = new Map(); // mô hình vừa bận hoặc hết lượt → lần sau xếp cuối trong 10 phút
+const isSlow = m => Date.now() - (slowModels.get(m) || -1e9) < 600000;
+
+/** Gọi một mô hình, thử các cách ghi yêu cầu khác nhau nếu bị từ chối. Trả về chữ, hoặc ném AIError. */
+async function tryModel(plans, ac, note) {
+  let err;
+  for (const plan of plans) {
+    if (plan.dead) continue;
+    const t0 = Date.now(), secs = () => ((Date.now() - t0) / 1000).toFixed(1) + 's';
+    let late = false, code, info;
+    const timer = setTimeout(() => { late = true; ac.abort(); }, plan.timeout || 45000);
+    try {
+      const r = await fetch(plan.url, { method: 'POST', signal: ac.signal, headers: { 'Content-Type': 'application/json', ...plan.headers }, body: JSON.stringify(plan.body) });
+      const d = await r.json().catch(e => { if (ac.signal.aborted) throw e; return {}; });
+      if (r.ok) {
+        const text = plan.read(d);
+        if (text) { dbg(`AI ok: ${plan.model}, ${secs()}`); slowModels.delete(plan.model); return text; }
+        code = 'busy'; info = 'empty ' + (d.candidates?.[0]?.finishReason || '');
+      } else {
+        [code] = classify(r.status, d);
+        info = `${r.status} ${d.error?.status || d.error?.code || ''}`;
+        if (r.status === 400) dbg(`AI 400 ${plan.model}: ${String(d.error?.message || '').slice(0, 160)}`);
+        if (code === 'http') plan.dead = true;
+        if (r.status === 404 || code === 'rate') plans.forEach(p => { p.dead = true; });
+      }
+    } catch (e) {
+      if (ac.signal.aborted && !late) throw new AIError('stopped', '');
+      code = late ? 'timeout' : 'network'; info = code;
+    } finally { clearTimeout(timer); }
+    note(`${plan.model.replace('gemini-', '')} ${info.trim()}`);
+    err = fail(code, `${plan.model} ${info}, ${secs()}`);
+    if (['busy', 'timeout', 'rate'].includes(code)) slowModels.set(plan.model, Date.now());
+    if (code !== 'http' && code !== 'network') break;
+  }
+  throw err;
+}
+
+/** Một vòng: mô hình đầu lỗi, hoặc quá lâu chưa trả lời, thì gọi thêm mô hình kế tiếp. Ai xong trước thì lấy. */
+function oneRound(groups, note) {
+  return new Promise((resolve, reject) => {
+    const running = new Set(); let next = 0, timer = 0, over = false, last;
+    const end = (fn, v) => { if (over) return; over = true; clearTimeout(timer); running.forEach(ac => ac.abort()); fn(v); };
+    const launch = () => {
+      clearTimeout(timer);
+      if (over || next >= groups.length) return;
+      const plans = groups[next++], ac = new AbortController();
+      running.add(ac);
+      if (plans[0].hedge) timer = setTimeout(launch, plans[0].hedge);
+      tryModel(plans, ac, note).then(text => { running.delete(ac); end(resolve, text); }, e => {
+        running.delete(ac);
+        if (over) return;
+        if (!RANK.includes(e.code)) return end(reject, e); // khoá sai, hết tiền, vùng không hỗ trợ: thử tiếp cũng vô ích
+        if (!last || RANK.indexOf(e.code) >= RANK.indexOf(last.code)) last = e;
+        if (next < groups.length) launch(); else if (!running.size) end(reject, last);
+      });
+    };
+    launch();
+  });
+}
+
+/** onWait(true): mọi mô hình đều bận, đang chờ để thử lại; onWait(false): đã gửi lại. */
 async function call(sys, user, schema, key = getKey(), onWait = () => {}) {
   const plans = (isOpenAI(key) ? openaiPlans : geminiPlans)(key, sys, user, schema);
-  const begin = Date.now(), dead = new Set(), tries = [];
+  const begin = Date.now(), tries = new Set();
   let last;
   for (let round = 0; ; round++) {
-    const skip = new Set(); // mô hình đang bận: để vòng sau thử lại
-    for (const plan of plans) {
-      if (dead.has(plan.model) || dead.has(plan) || skip.has(plan.model) || (tries.length && Date.now() - begin > MAX_TOTAL)) continue;
-      const t0 = Date.now(), ac = new AbortController(), timer = setTimeout(() => ac.abort(), plan.timeout || 45000);
-      let code, info;
-      try {
-        const r = await fetch(plan.url, { method: 'POST', signal: ac.signal, headers: { 'Content-Type': 'application/json', ...plan.headers }, body: JSON.stringify(plan.body) });
-        const d = await r.json().catch(() => ({}));
-        if (r.ok) {
-          const text = plan.read(d);
-          if (text) { dbg(`AI ok: ${plan.model}, ${((Date.now() - t0) / 1000).toFixed(1)}s, try ${tries.length + 1}`); return text; }
-          code = 'busy'; info = 'empty ' + (d.candidates?.[0]?.finishReason || '');
-        } else {
-          let retry; [code, retry] = classify(r.status, d);
-          info = `${r.status} ${d.error?.status || d.error?.code || ''}`;
-          if (r.status === 400) dbg(`AI 400 ${plan.model}: ${String(d.error?.message || '').slice(0, 160)}`);
-          if (!retry) throw fail(code, `${plan.model} ${info}`);
-          if (r.status === 404 || code === 'rate') dead.add(plan.model); else if (code === 'http') dead.add(plan);
-        }
-      } catch (e) {
-        if (e instanceof AIError) throw e;
-        code = e.name === 'AbortError' ? 'timeout' : 'network'; info = code;
-      } finally { clearTimeout(timer); }
-      if (code === 'busy' || code === 'timeout') skip.add(plan.model);
-      tries.push(`${plan.model.replace('gemini-', '')} ${info.trim()}`);
-      const err = fail(code, `${plan.model} ${info}`);
-      if (!last || RANK.indexOf(code) >= RANK.indexOf(last.code)) last = err;
-      onWait();
+    const models = [...new Set(plans.filter(p => !p.dead).map(p => p.model))].sort((a, b) => isSlow(a) - isSlow(b));
+    if (!models.length) break;
+    try {
+      return await oneRound(models.map(m => plans.filter(p => p.model === m && !p.dead)), t => tries.add(t));
+    } catch (e) {
+      if (!RANK.includes(e.code)) throw e;
+      if (!last || RANK.indexOf(e.code) >= RANK.indexOf(last.code)) last = e;
     }
-    if (!skip.size || round >= PAUSES.length || Date.now() - begin > MAX_TOTAL) break;
+    if (!['busy', 'timeout', 'rate'].includes(last.code) || round >= PAUSES.length || Date.now() - begin > MAX_TOTAL) break;
+    if (!plans.some(p => !p.dead)) break;
+    onWait(true);
     await new Promise(res => setTimeout(res, PAUSES[round] * (1 + Math.random() * 0.3)));
+    onWait(false);
   }
-  last.tries = [...new Set(tries)].join(' · ');
+  last.tries = [...tries].join(' · ');
   throw last;
 }
 
