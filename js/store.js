@@ -1,9 +1,13 @@
-// Tiến độ lưu trong localStorage của trình duyệt (không gửi đi đâu).
+// Tiến độ lưu trong localStorage của trình duyệt. Nếu người dùng đăng nhập, sync.js gộp với bản trên tài khoản.
+import { blank, merge, stable } from './merge.js';
 const KEY = 'pronounce.v1';
-const blank = () => ({ sounds: {}, history: [], saved: [], rounds: 0, seen: {}, day: { d: '', n: 0 }, talk: { d: '', n: 0, items: [], cur: '', noAI: false } });
 let data = blank();
 try { data = { ...blank(), ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) { /* dữ liệu hỏng → bắt đầu lại */ }
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { /* bỏ qua */ } };
+let onSave = () => {};
+const write = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { /* bỏ qua */ } };
+const save = () => { data.t = Date.now(); write(); onSave(); };
+/** Bản để gửi đi: noAI là lựa chọn riêng của từng máy nên không đồng bộ. */
+const shared = () => ({ ...data, talk: { ...data.talk, noAI: false } });
 
 /** Số round tối đa mỗi ngày (ngày tính theo giờ trên máy). */
 export const DAILY_ROUNDS = 3;
@@ -12,6 +16,16 @@ export const DAILY_TALKS = 3;
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
 
 export const store = {
+  onSave(fn) { onSave = fn; },
+  snapshot: shared,
+  /** Gộp bản trên mạng vào máy; trả về true nếu dữ liệu trên máy thay đổi. */
+  absorb(remote) { return this.replace(merge(shared(), remote)); },
+  replace(next) {
+    if (stable(next) === stable(shared())) return false;
+    data = { ...blank(), ...next, talk: { ...blank().talk, ...next.talk, noAI: data.talk.noAI } };
+    write();
+    return true;
+  },
   roundsToday: () => (data.day.d === today() ? data.day.n : 0),
   dayDone() { return this.roundsToday() >= DAILY_ROUNDS; },
   /** Chỉ gọi khi hoàn thành cả round; round bỏ dở không tính. */
@@ -34,6 +48,7 @@ export const store = {
     const s = data.sounds[id] || (data.sounds[id] = { h: [] });
     s.h.push(ok ? 1 : 0);
     s.h = s.h.slice(-10);
+    s.t = Date.now();
     if (kind === 'echo') s.miss = !ok;
     save();
   },
@@ -54,9 +69,9 @@ export const store = {
   isSaved: en => data.saved.some(x => x.en === en),
   toggleSaved(line) {
     const i = data.saved.findIndex(x => x.en === line.en);
-    if (i >= 0) data.saved.splice(i, 1); else data.saved.push({ ...line, t: Date.now() });
+    if (i >= 0) { data.saved.splice(i, 1); data.removed[line.en] = Date.now(); } else data.saved.push({ ...line, t: Date.now() });
     save();
     return i < 0;
   },
-  reset() { data = { ...blank(), saved: data.saved, seen: data.seen, day: data.day, talk: data.talk }; save(); } // giữ câu đã lưu và lịch sử chống lặp,
+  reset() { data = { ...blank(), resetAt: Date.now(), saved: data.saved, removed: data.removed, seen: data.seen, day: data.day, talk: data.talk }; save(); } // giữ câu đã lưu và lịch sử chống lặp
 };

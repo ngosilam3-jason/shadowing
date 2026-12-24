@@ -2,6 +2,7 @@ import { h, icon, toast } from './dom.js';
 import { VERSION } from './version.js';
 import { getKey } from './ai.js';
 import { store, DAILY_ROUNDS, DAILY_TALKS } from './store.js';
+import { sync, syncNow, signIn, signOut, onStatus } from './sync.js';
 import { levelOf, priority, overallScore, scoreLabel } from './score.js';
 import { getLog, logVoices, listVoices, currentVoice, setVoice, whenVoicesChange, speak } from './speech.js';
 
@@ -43,6 +44,27 @@ function voicePicker() {
   };
   fill(); whenVoicesChange(fill);
   return h('div', {}, box, note);
+}
+
+function accountCard() {
+  const box = h('div', { class: 'card account' });
+  const draw = () => {
+    const { user, state, last } = sync;
+    const status = { syncing: 'Syncing…', error: 'Not synced yet. Your progress is safe on this device.' }[state]
+      || `Progress saved at ${new Date(last).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+    box.replaceChildren(...(user ? [
+      h('b', { class: 'mail' }, user.email), h('span', { class: 'status ' + state }, status),
+      h('div', { class: 'acc-btns' },
+        h('button', { class: 'btn-s', type: 'button', disabled: state === 'syncing', onclick: syncNow }, 'Sync now'),
+        h('button', { class: 'btn-s', type: 'button', onclick: async () => { await signOut(); toast('Signed out. Your progress stays on this device.'); } }, 'Sign out')),
+    ] : [
+      h('b', {}, 'Keep your progress safe'),
+      h('span', {}, state === 'off' ? 'Sign-in is not available now. Check your connection and reload.' : 'Sign in to use the same progress on your phone and laptop.'),
+      state === 'off' ? '' : h('button', { class: 'btn signin', type: 'button', disabled: state === 'loading', onclick: async () => { const err = await signIn(); if (err) toast(err); } }, 'Sign in with Google'),
+    ]));
+  };
+  onStatus(draw); draw();
+  return box;
 }
 
 export function renderHome(root, ctx, opts = {}) {
@@ -100,7 +122,8 @@ export function renderHome(root, ctx, opts = {}) {
     h('div', { class: 'eyebrow' }, 'TODAY'), soundCard, talkCard,
     h('div', { class: 'eyebrow' }, 'ALL SOUNDS'),
     grid, legend,
-    h('div', { class: 'eyebrow' }, 'MODEL VOICE'), voicePicker(), dbg));
+    h('div', { class: 'eyebrow' }, 'MODEL VOICE'), voicePicker(),
+    h('div', { class: 'eyebrow' }, 'ACCOUNT'), accountCard(), dbg));
 
   if (opts.sheet) showSheet(root, ctx, opts.sheet);
   else if (opts.dayDone) showDaySheet(root);

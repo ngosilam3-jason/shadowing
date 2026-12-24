@@ -209,3 +209,5 @@ h2{margin:0}
 .flabel{margin-top:26px;font-size:15px;font-weight:600}
 #aikey{margin-top:8px;height:54px;width:100%;border:1.5px solid #4a4c58;border-radius:14px;background:var(--surface);color:var(--text);padding:0 16px;font:inherit;font-size:17px}
 .steps{margin:16px 0 0;padding-left:22px;display:flex;flex-direction:column;gap:6px;font-size:16px;color:#d6d7de}.steps a{color:#67d8ea}.steps li::marker{color:#67d8ea;font-weight:700}
+.account{display:flex;flex-direction:column;gap:6px}.account b{font-size:17px}.account .mail{overflow-wrap:anywhere}.account span{color:#9a9ca8;font-size:14px}.account .status.ok{color:var(--green)}.account .status.error{color:#fbbf24}
+.acc-btns{display:flex;gap:8px;margin-top:8px}.acc-btns .btn-s{min-height:44px;padding:9px 16px;font-size:15px}.signin{min-height:48px;margin-top:8px;background:#fff;color:#1f1f1f;font-size:16px}

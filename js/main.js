@@ -5,6 +5,7 @@ import { store } from './store.js';
 import { renderHome } from './home.js';
 import { startTalk, renderTalkDone, renderTalkSettings } from './talk.js';
 import { getKey } from './ai.js';
+import { startSync } from './sync.js';
 import { startRound } from './round.js';
 import { cancelListen, stopSpeak, asrSupported, dbg } from './speech.js';
 
@@ -14,7 +15,7 @@ const ctx = {
   screen: '',
   go(screen, arg) {
     cancelListen(); stopSpeak();
-    window.scrollTo(0, 0);
+    if (!arg?.keepScroll) window.scrollTo(0, 0);
     if (screen === 'round' && store.dayDone()) { screen = 'home'; arg = { dayDone: true }; } // đủ round hôm nay
     if (screen === 'talk' && store.talkDone()) screen = 'talkdone';
     if (screen === 'talk' && !getKey() && !store.aiSkipped()) { screen = 'talksettings'; arg = { then: 'talk' }; } // hỏi khoá AI một lần
@@ -48,6 +49,7 @@ document.addEventListener('visibilitychange', () => {
   }
   dbg(`Started ${new Date().toISOString().slice(0, 10)} · app ${VERSION}. ` + navigator.userAgent.slice(0, 80));
   ctx.go('home');
+  startSync(() => { if (ctx.screen === 'home' && !root.querySelector('.sheet-wrap')) ctx.go('home', { keepScroll: true }); });
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     navigator.serviceWorker.register('sw.js').catch(() => { /* không sao */ });
   }

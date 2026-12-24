@@ -12,3 +12,7 @@ Web app tĩnh, chạy trên GitHub Pages. Dùng Safari trên iPhone (cần HTTPS
 - `speechtest.html` – trang thử nhận dạng giọng nói. `classic/` – bản shadowing đầu tiên.
 
 Tiến độ lưu trong localStorage của trình duyệt. Mục "Nhật ký kỹ thuật" ở cuối trang chủ để sao chép log khi cần báo lỗi.
+
+## Đăng nhập và đồng bộ
+
+Đăng nhập Google (Firebase, project `shadowing-7ec92`, gói Spark) là tuỳ chọn. Tiến độ nằm trong tài liệu Firestore `users/{uid}`, quy tắc ở `firestore.rules`. `js/merge.js` gộp dữ liệu các máy, `js/sync.js` điều phối, `js/cloud.js` gọi Firebase. Khoá AI không được đồng bộ. `js/vendor/firebase.js` là bản firebase 13.5.1 đóng gói bằng esbuild.
