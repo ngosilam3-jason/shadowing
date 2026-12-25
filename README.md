@@ -16,3 +16,7 @@ Tiến độ lưu trong localStorage của trình duyệt. Mục "Nhật ký k�
 ## Đăng nhập và đồng bộ
 
 Đăng nhập Google (Firebase, project `shadowing-7ec92`, gói Spark) là tuỳ chọn. Tiến độ nằm trong tài liệu Firestore `users/{uid}`, quy tắc ở `firestore.rules`. `js/merge.js` gộp dữ liệu các máy, `js/sync.js` điều phối, `js/cloud.js` gọi Firebase. Khoá AI không được đồng bộ. `js/vendor/firebase.js` là bản firebase 13.5.1 đóng gói bằng esbuild.
+
+## Dialogues
+
+50 hội thoại nằm trong `data/dialogues.txt` (dễ sửa bằng tay). Sửa xong chạy `node data/build-dialogues.mjs` để kiểm tra và tạo `data/dialogues.json`. `js/dialogue.js` chạy hội thoại, `scoreLine` trong `js/score.js` chấm từng lượt.

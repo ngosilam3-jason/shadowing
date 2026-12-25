@@ -1,7 +1,7 @@
 import { h, icon, toast } from './dom.js';
 import { VERSION } from './version.js';
 import { getKey } from './ai.js';
-import { store, DAILY_ROUNDS, DAILY_TALKS } from './store.js';
+import { store, DAILY_ROUNDS, DAILY_TALKS, DAILY_DIALOGUES } from './store.js';
 import { sync, syncNow, signIn, signOut, onStatus } from './sync.js';
 import { levelOf, priority, overallScore, scoreLabel } from './score.js';
 import { getLog, logVoices, listVoices, currentVoice, setVoice, whenVoicesChange, speak } from './speech.js';
@@ -67,13 +67,18 @@ function accountCard() {
   return box;
 }
 
-export function renderHome(root, ctx, opts = {}) {
+/** Thẻ luyện trong ngày: tiêu đề, chấm tiến độ, nút bắt đầu. */
+const card = (cls, title, sub, n, max, action, extra, over) => h('div', { class: 'card act ' + cls },
+  h('div', { class: 'act-top' },
+    h('div', { class: 'act-text' }, over ? h('small', {}, over) : null, h('b', {}, title), h('span', {}, sub)),
+    h('div', { class: 'day-dots', role: 'img', 'aria-label': `${n} of ${max} done today` }, Array.from({ length: max }, (_, i) => h('i', { class: i < n ? 'on' : '' })))),
+  action, extra);
+
+function soundsTab(ctx) {
   const { rows, content } = ctx.data;
   const st = store.sounds();
   const lv = id => levelOf(st[id]?.h);
-  const score = overallScore(st);
-  const fix = pickFix(ctx);
-
+  const score = overallScore(st), fix = pickFix(ctx), rounds = Math.min(store.roundsToday(), DAILY_ROUNDS);
   const grid = h('div', { class: 'grid' }, rows.flat().map(id => {
     const has = !!content[id];
     return h('button', {
@@ -81,62 +86,104 @@ export function renderHome(root, ctx, opts = {}) {
       onclick: () => has ? ctx.go('round', { soundId: id }) : toast(`No lessons for /${id}/ yet.`),
     }, id);
   }));
-
-  const card = (cls, title, sub, n, max, action, extra) => h('div', { class: 'card act ' + cls },
-    h('div', { class: 'act-top' },
-      h('div', { class: 'act-text' }, h('b', {}, title), h('span', {}, sub)),
-      h('div', { class: 'day-dots', role: 'img', 'aria-label': `${n} of ${max} done today` }, Array.from({ length: max }, (_, i) => h('i', { class: i < n ? 'on' : '' })))),
-    action, extra);
-  const rounds = Math.min(store.roundsToday(), DAILY_ROUNDS), talks = Math.min(store.talksToday(), DAILY_TALKS);
-  const soundCard = card('sound' + (store.dayDone() ? ' done' : ''), 'Sound practice',
-    store.dayDone() ? 'Done for today. See you tomorrow.' : fix ? `${fix.title}: /${fix.id}/ · ${content[fix.id].eg.replace(' · ', ', ')}` : 'Every sound is clear. Pick any sound to review.',
-    rounds, DAILY_ROUNDS,
-    h('button', { class: 'btn start-sound', type: 'button', onclick: () => ctx.go('round', {}) }, store.dayDone() ? 'Done for today' : `Start round ${rounds + 1} of ${DAILY_ROUNDS}`));
-  const talkCard = card('talkcard' + (store.talkDone() ? ' done' : ''), 'Quick Talk',
-    store.talkDone() ? 'Done for today. See you tomorrow.' : 'Answer everyday questions clearly.', talks, DAILY_TALKS,
-    h('button', { class: 'btn start-talk', type: 'button', onclick: () => ctx.go('talk') },
-      store.talkDone() ? 'See today’s answers' : talks ? `Continue with question ${talks + 1}` : `Start ${DAILY_TALKS} questions`),
-    h('button', { class: 'ailink', type: 'button', onclick: () => ctx.go('talksettings') }, getKey() ? 'AI connected. Change key' : 'Connect AI for feedback'));
-
-  const legend = h('div', { class: 'legend' }, ['weak', 'almost', 'clear', 'none'].map(k =>
-    h('span', {}, h('i', { class: 'dot lv-' + k }), LEVEL_NAME[k])));
-
-  const dbg = h('details', { class: 'dbg' },
-    h('summary', {}, 'Technical log'),
-    h('pre', {}, ''),
-    h('div', { class: 'dbg-btns' },
-      h('button', { class: 'btn-s', onclick: async () => {
-        logVoices(); const txt = getLog() || '(empty)';
-        dbg.querySelector('pre').textContent = txt;
-        try { await navigator.clipboard.writeText(txt); toast('Log copied'); } catch (e) { toast('Select and copy it manually'); }
-      } }, 'Show and copy'),
-      h('button', { class: 'btn-s danger', onclick: () => { if (confirm('Delete all scores and progress?')) { store.reset(); ctx.go('home'); } } }, 'Reset progress')));
-
-  root.replaceChildren(h('div', { class: 'home' },
-    h('h1', {}, 'Pronunciation', h('span', { class: 'ver' }, VERSION)),
-    h('div', { class: 'eyebrow' }, 'YOUR SCORE'),
-    h('div', { class: 'scorerow' },
-      h('div', { class: 'score' + (score == null ? ' none' : '') }, score == null ? '–' : String(score)),
-      spark(store.history())),
+  return [
+    h('div', { class: 'scorerow' }, h('div', { class: 'score' + (score == null ? ' none' : '') }, score == null ? '–' : String(score)), spark(store.history())),
     h('div', { class: 'scorelabel' }, scoreLabel(score)),
-    h('div', { class: 'eyebrow' }, 'TODAY'), soundCard, talkCard,
-    h('div', { class: 'eyebrow' }, 'ALL SOUNDS'),
-    grid, legend,
-    h('div', { class: 'eyebrow' }, 'MODEL VOICE'), voicePicker(),
-    h('div', { class: 'eyebrow' }, 'ACCOUNT'), accountCard(), dbg));
+    card('sound' + (store.dayDone() ? ' done' : ''), 'Sound practice',
+      store.dayDone() ? 'Done for today. See you tomorrow.' : fix ? `${fix.title}: /${fix.id}/ · ${content[fix.id].eg.replace(' · ', ', ')}` : 'Every sound is clear. Pick any sound to review.',
+      rounds, DAILY_ROUNDS,
+      h('button', { class: 'btn start-sound', type: 'button', onclick: () => ctx.go('round', {}) }, store.dayDone() ? 'Done for today' : `Start round ${rounds + 1} of ${DAILY_ROUNDS}`)),
+    h('h2', { class: 'sec' }, 'All sounds'), grid,
+    h('div', { class: 'legend' }, ['weak', 'almost', 'clear', 'none'].map(k => h('span', {}, h('i', { class: 'dot lv-' + k }), LEVEL_NAME[k]))),
+  ];
+}
+
+function talkTab(ctx) {
+  const done = store.talkDone(), n = Math.min(store.talksToday(), DAILY_TALKS), left = DAILY_TALKS - n, items = store.talkItems();
+  const tips = [...new Set(items.map(x => x.tip).filter(Boolean))];
+  return [
+    card('talkcard' + (done ? ' done' : ''), done ? 'Done for today' : n ? `${left} question${left > 1 ? 's' : ''} left today` : `${DAILY_TALKS} questions for today`,
+      done ? 'New questions open tomorrow.' : 'Answer everyday questions clearly.', n, DAILY_TALKS,
+      done ? null : h('button', { class: 'btn start-talk', type: 'button', onclick: () => ctx.go('talk') }, n ? `Continue with question ${n + 1}` : `Start ${DAILY_TALKS} questions`),
+      getKey() ? null : h('button', { class: 'ailink', type: 'button', onclick: () => ctx.go('talksettings') }, 'Connect AI for feedback')),
+    ...(tips.length ? [h('h2', { class: 'sec' }, 'Remember from today'), h('div', { class: 'card notes' }, tips.map(t => h('b', {}, t)))] : []),
+    ...(items.length ? [h('h2', { class: 'sec' }, 'Your answers, improved'), h('div', { class: 'tcard' }, items.map(x => h('div', { class: 'fixrow' }, h('span', {}, x.q), h('b', {}, x.a))))] : []),
+  ];
+}
+
+const TOPICS = ['All', 'Daily', 'Work', 'Travel', 'Social'];
+/** Bài gợi ý: chưa luyện (theo thứ tự danh sách) trước, rồi tới bài luyện lâu nhất. */
+export function nextDialogue(ctx) {
+  const today = store.dialoguesToday();
+  const t = d => (today.includes(d.id) ? 9e15 : store.dialogueResult(d.id)?.t || 0);
+  return ctx.data.dialogues.reduce((m, d) => (t(d) < t(m) ? d : m));
+}
+function dialoguesTab(ctx) {
+  const n = Math.min(store.dialoguesToday().length, DAILY_DIALOGUES), done = store.dialoguesDone(), next = nextDialogue(ctx);
+  const list = h('div', { class: 'dlist' });
+  const chips = TOPICS.map(t => h('button', { class: 'chip', type: 'button', onclick: () => { ctx.topic = t; draw(); } }, t));
+  const draw = () => {
+    const topic = ctx.topic || 'All';
+    chips.forEach(c => c.setAttribute('aria-pressed', String(c.textContent === topic)));
+    list.replaceChildren(...ctx.data.dialogues.filter(d => topic === 'All' || d.topic === topic).map(d =>
+      h('button', { class: 'drow', type: 'button', dataset: { id: d.id }, onclick: () => ctx.go('dialogue', { id: d.id }) },
+        h('span', { class: 'dname' }, h('b', {}, d.title), h('span', {}, d.topic)),
+        store.dialogueResult(d.id) ? h('span', { class: 'dtick', role: 'img', 'aria-label': 'Done' }, icon('check')) : null, icon('next', 'dnext'))));
+  };
+  draw();
+  return [
+    done ? card('dlgcard done', 'Done for today', 'New dialogues open tomorrow. You can still repeat today’s dialogues.', n, DAILY_DIALOGUES)
+      : card('dlgcard', next.title, next.scene, n, DAILY_DIALOGUES,
+        h('button', { class: 'btn start-dialogue', type: 'button', onclick: () => ctx.go('dialogue', { id: next.id }) }, `Start dialogue ${n + 1} of ${DAILY_DIALOGUES}`), null, 'Next dialogue'),
+    h('div', { class: 'chips', role: 'group', 'aria-label': 'Topic' }, chips), list,
+  ];
+}
+
+const TABS = { sounds: ['Sounds', 'wave', soundsTab], talk: ['Quick Talk', 'mic', talkTab], dialogues: ['Dialogues', 'chat', dialoguesTab] };
+export function renderHome(root, ctx, opts = {}) {
+  const tab = TABS[ctx.tab] ? ctx.tab : 'sounds', [name, , body] = TABS[tab];
+  root.replaceChildren(h('div', { class: 'home', dataset: { tab } },
+    h('div', { class: 'headrow' }, h('h1', {}, name, h('span', { class: 'ver' }, VERSION)),
+      h('button', { class: 'gear', type: 'button', 'aria-label': 'Settings', onclick: () => ctx.go('settings') }, icon('sliders'))),
+    body(ctx),
+    h('nav', { class: 'tabbar', 'aria-label': 'Main' }, h('div', {}, Object.entries(TABS).map(([id, [label, ic]]) =>
+      h('button', { type: 'button', dataset: { to: id }, 'aria-current': id === tab ? 'page' : null, onclick: () => ctx.go('home', { tab: id }) }, icon(ic), label))))));
 
   if (opts.sheet) showSheet(root, ctx, opts.sheet);
-  else if (opts.dayDone) showDaySheet(root);
+  else if (opts.dayDone) showDaySheet(root, `You finished all ${DAILY_ROUNDS} rounds. New rounds open tomorrow.`);
+  else if (opts.dialoguesDone) showDaySheet(root, `You finished ${DAILY_DIALOGUES} dialogues. New ones open tomorrow. You can still repeat today’s dialogues.`);
+}
+
+export function renderSettings(root, ctx) {
+  const row = (title, sub, ...actions) => h('div', { class: 'setrow' }, h('div', {}, h('b', {}, title), sub ? h('span', {}, sub) : null), actions);
+  const pre = h('pre', { hidden: true });
+  root.replaceChildren(h('div', { class: 'home settings' },
+    h('div', { class: 'sethead' }, h('button', { class: 'x', type: 'button', 'aria-label': 'Close', onclick: () => ctx.go('home') }, '✕'), h('h1', {}, 'Settings')),
+    h('h2', { class: 'sec' }, 'Account'), accountCard(),
+    h('h2', { class: 'sec' }, 'Voice'), voicePicker(),
+    h('h2', { class: 'sec' }, 'More'),
+    h('div', { class: 'card setcard' },
+      row('AI feedback', getKey() ? 'Connected' : 'Not connected yet',
+        h('button', { class: 'btn-s ailink', type: 'button', onclick: () => ctx.go('talksettings', { back: 'settings' }) }, getKey() ? 'Change key' : 'Connect')),
+      row('Technical log', 'For fixing problems', h('button', { class: 'btn-s copylog', type: 'button', onclick: async () => {
+        logVoices(); const txt = getLog() || '(empty)';
+        pre.textContent = txt; pre.hidden = false;
+        try { await navigator.clipboard.writeText(txt); toast('Log copied'); } catch (e) { toast('Select and copy it manually'); }
+      } }, 'Copy')),
+      row('Reset progress', 'Clears scores on all your devices', h('button', { class: 'btn-s danger', type: 'button', onclick: () => {
+        if (confirm('Delete all scores and progress?')) { store.reset(); toast('Progress was reset'); }
+      } }, 'Reset'))),
+    pre, h('p', { class: 'setver' }, VERSION)));
 }
 
 /** Bấm luyện khi đã đủ round trong ngày. */
-function showDaySheet(root) {
+function showDaySheet(root, note) {
   const wrap = h('div', { class: 'sheet-wrap' },
     h('div', { class: 'backdrop', onclick: () => wrap.remove() }),
     h('div', { class: 'sheet' },
       h('div', { class: 'grab' }), h('div', { class: 'day-badge' }, icon('check')),
       h('h2', {}, 'You’re done for today!'),
-      h('p', { class: 'day-note' }, `You finished all ${DAILY_ROUNDS} rounds. New rounds open tomorrow.`),
+      h('p', { class: 'day-note' }, note),
       h('button', { class: 'btn primary', onclick: () => wrap.remove() }, 'OK')));
   root.append(wrap);
 }

@@ -64,6 +64,20 @@ function lcsHits(T, H) {
   return hits;
 }
 
+/** Safari có thể viết liền hoặc tách từ khác câu mẫu (anytime / any time) → ghép, tách lại theo câu mẫu. */
+function refit(H, T) {
+  const has = new Set(T), pair = {};
+  for (let i = 1; i < T.length; i++) pair[T[i - 1] + T[i]] = [T[i - 1], T[i]];
+  const out = [];
+  for (let j = 0; j < H.length; j++) {
+    const two = H[j] + (H[j + 1] || '');
+    if (H[j + 1] && has.has(two) && !has.has(H[j])) { out.push(two); j++; }
+    else if (!has.has(H[j]) && pair[H[j]]) out.push(...pair[H[j]]);
+    else out.push(H[j]);
+  }
+  return out;
+}
+
 /** Với mỗi từ sai, lấy phần máy nghe được ở cùng vị trí ("thought" → "talked to"). '' = không nghe thấy. */
 function heardInstead(hits, H) {
   const out = hits.map(() => null);
@@ -89,7 +103,7 @@ export function scoreSentence(target, alts, focus = [], threshold = 0.8) {
   const T = pieces.map(p => p.n);
   let best = null;
   alts.forEach((a, option) => {
-    const H = tokens(a.text), hits = lcsHits(T, H);
+    const H = refit(tokens(a.text), T), hits = lcsHits(T, H);
     const n = hits.filter(x => x >= 0).length;
     const f = hits.filter((x, i) => x >= 0 && F.has(T[i])).length;
     if (!best || f > best.f || (f === best.f && n > best.n)) best = { n, f, hits, H, option, heard: norm(a.text) };
@@ -101,6 +115,28 @@ export function scoreSentence(target, alts, focus = [], threshold = 0.8) {
   const missed = words.filter(w => w.focus && !w.hit);
   const soundOk = best.n > 0 && !missed.length;
   return { ok: soundOk && ratio >= threshold, soundOk, ratio, heard: best.heard, option: best.option, words, missed };
+}
+
+// Từ chức năng, từ cảm thán và tên người: Safari hay nuốt hoặc viết khác, nên chỉ tính vào tỉ lệ chung.
+const LIGHT = new Set(`a an the i you he she it we they me him her us them my your his its our their this that these those there here
+  is are was were am be been being do does did have has had will would can could should may might must of to in on at for with from by about as and or but so if than then
+  im youre hes shes its were theyre ive youve weve theyve id youd wed ill youll shell well theyll thats theres whats lets isnt arent wasnt werent dont doesnt didnt havent hasnt hadnt wont wouldnt cant couldnt shouldnt
+  not no yes yeah yep oh okay ok wow hey hi ha hmm um uh gosh just really very too
+  jason chris emma jamie jordan pat robin sam alex casey taylor morgan lucky`.split(/\s+/));
+
+/**
+ * Chấm một lượt thoại (không gắn với âm nào). Mọi từ mang nghĩa phải đúng; lượt dài (từ 7 từ mang nghĩa) được sai 1.
+ * reached = vị trí từ cuối cùng nghe được, để biết người nói đã đọc tới đâu.
+ */
+export function scoreLine(target, alts) {
+  const raw = String(target).split(/\s+/).filter(Boolean);
+  const heavy = raw.filter((w, i) => {
+    const n = flat(norm(w)), name = /^[A-Z]/.test(w) && !/^I\b/.test(w) && i > 0 && !/[.?!]$/.test(raw[i - 1]);
+    return n && !LIGHT.has(n) && !name;
+  });
+  const s = scoreSentence(target, alts, heavy, 0);
+  const ok = s.ratio >= (s.words.length <= 5 ? 0.75 : 0.8) && s.missed.length <= (heavy.length >= 7 ? 1 : 0);
+  return { ...s, ok, missed: s.missed.length ? s.missed : s.words.filter(w => !w.hit), reached: s.words.reduce((m, w, i) => (w.hit ? i : m), -1) };
 }
 
 /* ---------- mức độ từng âm và điểm tổng ---------- */

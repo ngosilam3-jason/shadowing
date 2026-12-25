@@ -260,11 +260,11 @@ export function renderTalkDone(root, ctx) {
 }
 
 /* ---------- kết nối AI ---------- */
-export function renderTalkSettings(root, ctx, { then } = {}) {
+export function renderTalkSettings(root, ctx, { then, back = 'home' } = {}) {
   const has = !!getKey();
   const input = h('input', { id: 'aikey', type: 'password', placeholder: has ? 'Saved. Paste a new key to replace it' : 'Paste your key here', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false' });
   const msg = h('p', { class: 'feed' });
-  const leave = () => ctx.go(then || 'home');
+  const leave = () => ctx.go(then || back);
   const save = btn('talkbtn', has ? 'Save new key' : 'Save and test', async () => {
     const key = input.value.trim();
     if (!key) { msg.className = 'feed bad'; msg.textContent = 'Paste your API key first.'; return; }
@@ -273,7 +273,7 @@ export function renderTalkSettings(root, ctx, { then } = {}) {
     catch (e) { msg.className = 'feed bad'; msg.textContent = e.message; save.disabled = false; }
   });
   const fact = (t, d) => h('div', { class: 'fixrow' }, h('b', {}, t), h('span', {}, d));
-  root.replaceChildren(h('div', { class: 'round talk' }, h('div', { class: 'top' }, h('button', { class: 'x', type: 'button', 'aria-label': 'Close', onclick: () => ctx.go('home') }, '✕')),
+  root.replaceChildren(h('div', { class: 'round talk' }, h('div', { class: 'top' }, h('button', { class: 'x', type: 'button', 'aria-label': 'Close', onclick: () => ctx.go(back) }, '✕')),
     h('div', { class: 'talkscreen' },
       h('h1', { class: 'q' }, 'Connect the AI that corrects you'),
       h('p', { class: 'sub' }, 'Quick Talk uses Google Gemini to check your ideas, grammar and word choice. It is free and needs no bank card.'),

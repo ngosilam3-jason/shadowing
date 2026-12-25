@@ -6,7 +6,7 @@ export async function loadData() {
     if (!r.ok) throw new Error(`${url}: ${r.status}`);
     return r.json();
   };
-  const [sounds, content, homophones, talk] = await Promise.all(['sounds', 'content', 'homophones', 'talk'].map(f => get(`data/${f}.json`)));
+  const [sounds, content, homophones, talk, dialogues] = await Promise.all(['sounds', 'content', 'homophones', 'talk', 'dialogues'].map(f => get(`data/${f}.json`)));
   setHomophones(homophones);
-  return { rows: sounds.rows, content, talk };
+  return { rows: sounds.rows, content, talk, dialogues };
 }

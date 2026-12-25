@@ -85,14 +85,16 @@ export async function listen({ maxMs = 12000, quietMs = 0, onState = () => {}, o
 /**
  * Nghe tới khi người dùng bấm dừng. Safari tự kết thúc phiên mỗi khi người nói ngừng một chút, nên ở đây nối nhiều phiên:
  * phiên trước tự hết → phát một tiếng rất nhỏ (để tránh lỗi Safari) → mở phiên mới. Không bao giờ cắt ngang một phiên.
- * Trả về {done, stop}; done cho ra {text, status, error, quiet}.
+ * enough(text, parts): trả về true thì dừng sau phiên vừa xong (parts = các phương án chữ của từng phiên).
+ * Trả về {done, stop}; done cho ra {text, parts, status, error, quiet}.
  */
 const MAX_EMPTY = 6; // số phiên im lặng liên tiếp trước khi tự dừng, để mic không bật mãi
-export function listenLong({ onState = () => {}, onText = () => {} } = {}) {
+export function listenLong({ onState = () => {}, onText = () => {}, enough = () => false, maxEmpty = MAX_EMPTY } = {}) {
   let stopped = false, heard = false, text = '', now = '', wake;
   const stopP = new Promise(r => { wake = r; });
   const join = (a, b) => [a, b].filter(Boolean).join(' ');
   const done = (async () => {
+    const said = [];
     let empty = 0, parts = 0, last = { status: 'nospeech' };
     while (!stopped && !document.hidden) {
       if (parts++) {
@@ -107,16 +109,19 @@ export function listenLong({ onState = () => {}, onText = () => {} } = {}) {
         onText: t => { heard = true; now = t; if (!stopped) onText(join(text, t)); } });
       // Bấm dừng khi đang nói dở: chờ Safari trả nốt chữ. Bấm dừng lúc im lặng: xong ngay, phiên này tự hết sau.
       const res = await Promise.race([session, stopP.then(() => (heard ? new Promise(r => setTimeout(r, 5000)) : null))]);
-      if (!res) { text = join(text, now); break; }
+      if (!res) { if (now) { text = join(text, now); said.push([now]); } break; }
       last = res;
-      if (res.status === 'ok') { text = join(text, res.text || res.alts[0]?.text || ''); empty = 0; onText(text); }
-      else if (res.status === 'nospeech' || res.status === 'deaf') { empty += res.stuck ? 3 : 1; if (empty >= MAX_EMPTY) break; }
+      if (res.status === 'ok') { text = join(text, res.text || res.alts[0]?.text || ''); empty = 0; onText(text);
+        said.push([...new Set([res.text, ...res.alts.map(a => a.text)].filter(Boolean))]);
+        if (enough(text, said)) break;
+      }
+      else if (res.status === 'nospeech' || res.status === 'deaf') { empty += res.stuck ? 3 : 1; if (empty >= maxEmpty || (text && maxEmpty === 1)) break; }
       else break;
     }
-    dbg(`Long answer: ${parts} part(s), ${stopped ? 'stopped by user' : 'ended: ' + last.status}`);
-    const auto = !stopped && empty >= MAX_EMPTY;
+    dbg(`Mic: ${parts} part(s), ${stopped ? 'stopped by user' : 'ended: ' + last.status}`);
+    const auto = !stopped && empty >= maxEmpty;
     if (text || !auto) { silent = 0; if (last.status === 'deaf') last.status = 'nospeech'; } // ngừng để nghĩ, không phải mic bị kẹt
-    return { text, status: last.status, error: last.error, quiet: auto };
+    return { text, parts: said, status: last.status, error: last.error, quiet: auto };
   })();
   return { done, stop() { if (stopped) return; stopped = true; if (heard) onState('finishing'); wake(); } };
 }

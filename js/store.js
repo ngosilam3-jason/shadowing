@@ -13,6 +13,8 @@ const shared = () => ({ ...data, talk: { ...data.talk, noAI: false } });
 export const DAILY_ROUNDS = 3;
 /** Số câu hỏi Quick Talk mỗi ngày. */
 export const DAILY_TALKS = 3;
+/** Số hội thoại mỗi ngày. Luyện lại bài đã làm trong ngày thì không tính thêm. */
+export const DAILY_DIALOGUES = 2;
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
 
 export const store = {
@@ -39,6 +41,14 @@ export const store = {
   aiSkipped: () => data.talk.noAI,
   finishTalk(item) {
     data.talk = { ...data.talk, d: today(), n: this.talksToday() + 1, items: [...this.talkItems(), item], cur: '' };
+    save();
+  },
+  dialoguesToday: () => (data.dlg.d === today() ? data.dlg.ids : []),
+  dialoguesDone() { return this.dialoguesToday().length >= DAILY_DIALOGUES; },
+  canStartDialogue(id) { return !this.dialoguesDone() || this.dialoguesToday().includes(id); },
+  dialogueResult: id => data.dlg.done[id],
+  finishDialogue(id, ok, n) {
+    data.dlg = { done: { ...data.dlg.done, [id]: { t: Date.now(), ok, n } }, d: today(), ids: [...new Set([...this.dialoguesToday(), id])] };
     save();
   },
   sounds: () => data.sounds,
@@ -73,5 +83,5 @@ export const store = {
     save();
     return i < 0;
   },
-  reset() { data = { ...blank(), resetAt: Date.now(), saved: data.saved, removed: data.removed, seen: data.seen, day: data.day, talk: data.talk }; save(); } // giữ câu đã lưu và lịch sử chống lặp
+  reset() { data = { ...blank(), resetAt: Date.now(), saved: data.saved, removed: data.removed, seen: data.seen, day: data.day, talk: data.talk, dlg: { ...data.dlg, done: {} } }; save(); } // giữ câu đã lưu và lịch sử chống lặp
 };

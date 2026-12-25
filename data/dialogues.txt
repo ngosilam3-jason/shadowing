@@ -1,0 +1,759 @@
+@Daily|Running late|Sam|You are meeting Sam for dinner, but traffic is bad. Sam calls you.
+*running a little late=đến hơi trễ; no worries=không sao đâu; almost at=sắp tới
+Hey! Are you still coming tonight?
+>Yeah, but I'm running a little late. Traffic is terrible.
+No worries, we just sat down. Want me to order you something?
+>That would be great. Can you get me an iced tea?
+Sure. How far away are you?
+>About fifteen minutes. I'm almost at the bridge.
+Okay. Chris is here too, by the way.
+>Oh, really? I haven't seen him in months!
+I know. He's telling us all about his new job.
+>Tell him to save the good stories for me.
+Ha, I will. Are you hungry?
+>I'm starving. I skipped lunch today.
+
+@Daily|Returning a jacket|Store clerk|You bought a jacket last week, but it does not fit. You take it back to the store.
+*too tight=quá chật; receipt=hoá đơn; a bigger size=cỡ lớn hơn
+Hi there. How can I help you?
+>Hi. I'd like to return this jacket, please.
+Sure. Is there anything wrong with it?
+>No, it's just too tight in the shoulders.
+I see. Do you have the receipt with you?
+>Yes, it's right here. I bought it last Friday.
+Great. Would you like your money back, or a different size?
+>Do you have a bigger size in blue?
+Let me check. We have one large left.
+>Perfect. Can I try it on first?
+Of course. The fitting rooms are in the back.
+>Thanks. I'll be right back.
+
+@Daily|A noisy neighbor|Jordan|Your neighbor Jordan played loud music last night. You knock on the door.
+*turn it down=vặn nhỏ lại; have a minute=có rảnh một chút; I appreciate it=mình cảm ơn nhé
+Oh, hey! What's up?
+>Hi, Jordan. Do you have a minute?
+Sure. Is everything okay?
+>It's about the music last night. It was pretty loud.
+Oh no. Could you hear it from your place?
+>Yeah, every word. I couldn't sleep until two.
+I'm so sorry. It was my brother's birthday.
+>That's okay. Could you just turn it down after ten?
+Absolutely. It won't happen again.
+>Thanks. I appreciate it.
+And next time, you should come over and join us.
+>I'd love that. Just save me some cake.
+
+@Daily|At the coffee shop|Barista|You stop at a coffee shop on your way to work.
+*for here or to go=dùng tại đây hay mang đi; anything else=còn gì nữa không; oat milk=sữa yến mạch
+Good morning! What can I get for you?
+>Hi. Can I have a medium latte, please?
+Sure. Hot or iced?
+>Iced, please. And could you use oat milk?
+No problem. Anything else for you today?
+>What kind of muffins do you have?
+We have blueberry and banana. They're still warm.
+>I'll take a banana one, then.
+Good choice. Is that for here or to go?
+>To go, please. I'm late for work.
+Got it. Can I get a name for the order?
+>It's Jason. Thank you so much.
+
+@Daily|Seeing the doctor|Doctor|You have felt sick for a few days, so you visit the doctor.
+*sore throat=đau họng; get some rest=nghỉ ngơi; feel better=thấy khoẻ hơn
+Good morning. What brings you in today?
+>I have a sore throat, and I feel tired all the time.
+I'm sorry to hear that. How long have you felt this way?
+>Since Monday. It got worse last night.
+Do you have a cough or a fever?
+>I cough a little at night, but no fever.
+Okay. Let me take a look. Open your mouth, please.
+>Is it serious? I have a big meeting on Friday.
+It doesn't look serious. You just need to get some rest.
+>Should I stay home from work?
+Yes, for a day or two. And drink lots of warm water.
+>All right. I hope I feel better soon.
+
+@Daily|A leaking sink|Landlord|Water is coming out from under your kitchen sink. You call your landlord.
+*all over=khắp nơi; turn off the water=khoá nước lại; right away=ngay lập tức
+Hello?
+>Hi, it's Jason from the third floor. My kitchen sink is leaking.
+Oh no. How bad is it?
+>Pretty bad. There's water all over the floor.
+Okay. First, turn off the water. The valve is under the sink.
+>I already did that. It's still dripping a little.
+Good. When did it start?
+>This morning, I think. I found it when I woke up.
+I'll send a plumber right away. Will you be home this afternoon?
+>Yes, I'm working from home today.
+Perfect. He should be there around two.
+>Great. Thanks for your help.
+
+@Daily|Cooking together|Alex|You and Alex are making dinner at home. You are both a little lost.
+*run out of=hết (đồ gì đó); taste it=nếm thử; to be honest=nói thật thì
+Okay, the water is boiling. What's next?
+>Put the noodles in, and I'll cut the onions.
+How long do they need?
+>About eight minutes. Don't forget the salt.
+Uh, I think we've run out of salt.
+>Are you serious? I just bought some last week.
+Oh, wait. I found it behind the rice.
+>Thank goodness. Now, can you taste the sauce for me?
+Hmm. To be honest, it's a little too sweet.
+>Really? Let me taste it. Yeah, you're right.
+Maybe we should just order pizza.
+>No way! We're so close to finishing.
+
+@Daily|Finding a gym|Gym staff|You want to exercise more, so you visit a gym near your house.
+*sign up=đăng ký; per month=mỗi tháng; give it a try=thử xem sao
+Welcome! Is this your first time here?
+>Yes, it is. I'm thinking about joining a gym.
+Awesome. What are you hoping to work on?
+>I just want to get stronger and have more energy.
+We can help with that. How often would you like to come?
+>Maybe three times a week, after work.
+That's a great start. We're open until eleven every night.
+>Perfect. How much is it per month?
+It's thirty dollars, and the first week is free.
+>That sounds good. Do I have to sign up today?
+Not at all. Try it for a week and see how you feel.
+>Okay, I'll give it a try.
+
+@Daily|The lost phone|Taylor|You cannot find your phone. Your roommate Taylor tries to help.
+*calm down=bình tĩnh; on silent=để chế độ im lặng; looked everywhere=đã tìm khắp nơi
+You look worried. What's wrong?
+>I can't find my phone. I've looked everywhere!
+Okay, calm down. When did you last have it?
+>I was using it in the kitchen about an hour ago.
+Want me to call it?
+>You can try, but I think it's on silent.
+Hmm. Did you check your jacket?
+>Twice. It's not in my bag, either.
+What about the fridge?
+>The fridge? Why would it be in there?
+You put the milk away an hour ago, remember?
+>Oh my gosh. You're right! It's next to the milk.
+
+@Daily|A haircut|Hairdresser|You are at the hair salon. You want a small change.
+*a little shorter=ngắn hơn một chút; on the sides=ở hai bên; it's up to you=tuỳ bạn
+Hi, have a seat. What are we doing today?
+>Just a trim, please. It's getting too long.
+Sure. How much should I take off?
+>Not too much. Maybe a little shorter on the sides.
+And the top?
+>Leave it longer. I like to comb it back.
+Got it. Have you ever thought about changing the color?
+>I have, but I'm a little scared to try it.
+You'd look great with a light brown.
+>Do you really think so? Maybe next time.
+It's up to you. So, any plans for the weekend?
+>Yeah, I'm going to a wedding. That's why I'm here!
+
+@Daily|Sharing the chores|Casey|The apartment is messy. You talk to your roommate Casey about cleaning.
+*take out the trash=đổ rác; it's my turn=tới lượt mình; deal=chốt vậy nhé
+Wow, this kitchen is a mess.
+>I know. We should really clean up today.
+Ugh, okay. Whose turn is it?
+>I think it's my turn to do the dishes.
+Then I'll take out the trash.
+>Can you clean the bathroom too?
+What? That's two jobs, and you only have one!
+>Fine. I'll do the floors as well.
+Now that's fair. Should we put on some music?
+>Good idea. It always makes cleaning go faster.
+And we can get ice cream when we're done.
+>Deal. Let's get started.
+
+@Daily|Picking up a package|Clerk|You missed a delivery, so you go to the post office.
+*pick up a package=nhận bưu kiện; sign here=ký vào đây; by the way=à mà, nhân tiện
+Next, please! How can I help?
+>Hi. I'm here to pick up a package.
+Sure. Do you have the delivery notice?
+>Yes, they left it on my door yesterday.
+Thanks. And can I see some ID?
+>Of course. Here's my driver's license.
+Okay, give me a second. Is it a big box?
+>I think so. It should be a pair of boots.
+Ah, here it is. Please sign here.
+>Sure. By the way, do you sell stamps?
+We do. How many would you like?
+>Just five, please. That's everything.
+
+@Daily|A birthday surprise|Robin|You and Robin are planning a surprise party for your friend Emma.
+*found out=đã phát hiện ra; keep a secret=giữ bí mật; take care of=lo liệu
+So, are we still doing the party on Saturday?
+>Yes, and Emma still has no idea.
+Good. Who's bringing the cake?
+>I am. I ordered a chocolate one this morning.
+Yum. What time should everyone get there?
+>Let's say six. Emma gets home at seven.
+What if she comes home early?
+>Don't worry. Her sister is taking her shopping.
+Smart. I can take care of the balloons.
+>Great. Just don't let her see them in your car!
+Relax. I know how to keep a secret.
+>That's what you said last year, and she found out!
+
+@Work|A quick favor at work|Jamie|Your coworker Jamie needs help with a report before noon.
+*do me a favor=giúp mình một việc; take a look=xem qua; I owe you one=mình nợ bạn lần này
+Hey, are you busy right now?
+>Not really. I'm just answering some emails.
+Could you do me a favor?
+>Sure. What do you need?
+Can you check this report before I send it?
+>Of course. When do you need it back?
+Before noon, if that's okay.
+>No problem. I'll take a look right now.
+You're the best. I'm worried about the numbers on page two.
+>Okay, I'll start there. Do you want me to fix small mistakes?
+Yes, please. Just mark them so I can see.
+>Got it. Give me twenty minutes.
+Thanks so much. I owe you one.
+>Then you can buy me a coffee!
+
+@Work|Moving a meeting|Pat|You have a meeting with Pat this afternoon, but something came up.
+*something came up=có việc đột xuất; works for me=mình thấy ổn; push it back=dời lại trễ hơn
+Hi, this is Pat.
+>Hi, Pat. I'm calling about our meeting this afternoon.
+Sure. We're still on for three, right?
+>Actually, something came up. Can we move it to tomorrow?
+Let me check my calendar. Morning or afternoon?
+>Morning is better for me. How about ten?
+I have a call at ten. Can we push it back to eleven?
+>Eleven works for me. Should we use the same room?
+I think someone else booked it. Let's meet online.
+>Good idea. I'll send you a new link.
+Great. And could you send the slides too?
+>Of course. You'll have them tonight.
+
+@Work|The first day|Morgan|It is your first day at a new job. Morgan shows you around the office.
+*show you around=dẫn bạn đi xem quanh; down the hall=cuối hành lang; fit right in=hoà nhập ngay
+Welcome to the team! How are you feeling?
+>Excited, but a little nervous.
+That's normal. Let me show you around.
+>Thanks. Where will I be sitting?
+Right here, next to the window.
+>Wow, I got the best seat in the office!
+You did. The kitchen is down the hall, and the coffee is free.
+>That's dangerous. I drink a lot of coffee.
+You'll fit right in. Lunch is usually at twelve.
+>Do people eat together, or go out?
+A bit of both. A few of us are going out today. Want to come?
+>I'd love to. It's a good way to meet everyone.
+
+@Work|Calling in sick|Boss|You wake up feeling terrible, so you call your boss.
+*come in=đi làm; cover for you=làm thay bạn; take care of yourself=giữ sức khoẻ nhé
+Good morning. You're calling early.
+>Good morning. I'm sorry, but I can't come in today.
+Oh? Is everything all right?
+>I think I have food poisoning. I was up all night.
+That sounds awful. Did you see a doctor?
+>Not yet. I'm going this morning.
+Good. Is there anything urgent on your desk?
+>Just one email to a client. Maybe Jamie can send it.
+Okay, I'll ask Jamie to cover for you.
+>Thank you. I'll check my messages this afternoon.
+Please don't. Just rest and take care of yourself.
+>All right. I should be back tomorrow.
+
+@Work|Asking for a day off|Manager|Your sister is getting married. You ask your manager for some time off.
+*take a day off=nghỉ một ngày; ahead of time=trước, sớm; hand over=bàn giao
+Come on in. What's on your mind?
+>I'd like to take a day off next month, if possible.
+Which day are you thinking about?
+>The last Friday of the month. My sister is getting married.
+Oh, congratulations! Is the wedding here in town?
+>No, it's near the beach. It's about four hours away.
+That sounds lovely. But isn't your project due that week?
+>Yes, but I plan to finish it ahead of time.
+Good. And who can help if something goes wrong?
+>Chris knows the project well. I'll hand over my notes.
+Then it's fine with me. Just send me an email.
+>I'll do it right now. Thank you so much!
+
+@Work|A slow computer|IT support|Your computer is very slow, so you call the IT team.
+*over and over=lặp đi lặp lại; off and on again=tắt rồi bật lại; I found the problem=tìm ra vấn đề rồi
+IT support. How can I help you?
+>Hi. My computer is really slow today.
+Okay. When did the problem start?
+>Yesterday, after the big update.
+I see. Have you tried turning it off and on again?
+>Yes, three times. It keeps freezing over and over.
+How many programs do you have open?
+>Only two. My email and one browser.
+And how many tabs are open in the browser?
+>Let me see. Oh, wow. About sixty.
+Well, I think I found the problem.
+>That's embarrassing. I'll close them right now.
+
+@Work|A late delivery|Customer|A customer calls because their order has not arrived.
+*look into it=tìm hiểu vấn đề; I'm sorry about that=tôi xin lỗi về việc đó; give you that money back=hoàn lại bạn khoản đó
+Hi. I ordered a lamp last week, and it's still not here.
+>I'm sorry about that. Can I have your order number?
+Sure. It's four, seven, two, nine.
+>Thank you. Let me look into it for you.
+I really need it by the weekend.
+>I understand. It looks like the truck was delayed by snow.
+So when will it get here?
+>It should arrive tomorrow before noon.
+Okay. But I already paid extra for fast shipping.
+>You're right. I'll give you that money back today.
+Oh, that's nice of you. Thanks.
+>You're welcome. Is there anything else I can help you with?
+
+@Work|After the presentation|Taylor|You just finished a big presentation. Taylor comes to talk to you.
+*went well=diễn ra tốt; get to the point=vào thẳng vấn đề; taking notes=ghi chép
+Hey, great job in there!
+>Thanks! Was it really okay? I was so nervous.
+It went well. The story at the beginning was perfect.
+>I practiced that part about a hundred times.
+It showed. Can I give you one small tip?
+>Please do. I want to get better at this.
+You had a lot of slides. Maybe get to the point faster.
+>That's fair. I felt the middle was too long.
+Exactly. Two or three charts are enough.
+>Good point. Did the boss say anything?
+She was taking notes the whole time.
+>Is that good or bad?
+
+@Work|A job interview|Interviewer|You are interviewing for a job at a small company.
+*tell me about yourself=hãy giới thiệu về bạn; ready for something new=sẵn sàng thử điều mới; under pressure=dưới áp lực
+Thanks for coming in. So, tell me about yourself.
+>I've worked in customer service for three years, and I love helping people.
+Nice. Why do you want to leave your current job?
+>I've learned a lot there, but I'm ready for something new.
+I see. What are you really good at?
+>I listen carefully, and I stay calm under pressure.
+Can you give me an example?
+>Sure. Last year our system stopped working on the busiest day.
+Wow. What did you do?
+>I called every customer myself and explained the problem.
+That's impressive. Do you have any questions for me?
+>Yes. What does a normal day look like here?
+
+@Work|Lunch with a coworker|Casey|It is almost noon. Casey stops by your desk.
+*grab lunch=đi ăn trưa; I'm in the mood for=mình đang thèm; my treat=mình mời
+Hey, do you want to grab lunch?
+>Sure, I'm starving. Where do you want to go?
+There's a new noodle place across the street.
+>I heard about it. Is it any good?
+Jamie went yesterday and loved it. It's kind of spicy, though.
+>That's fine. I'm in the mood for something spicy.
+Great. Should we ask Chris too?
+>He's in a meeting until one. Let's bring him something.
+Good idea. Oh no, I left my wallet at home.
+>Don't worry about it. It's my treat today.
+Really? Thank you! I'll get the next one.
+>Deal. Let's go before it gets crowded.
+
+@Work|Working from home|Alex|You have a video call with Alex, but there are some problems.
+*on mute=đang tắt mic; can you hear me=bạn nghe mình không; take your time=cứ từ từ
+Hello? I can see you, but I can't hear you.
+>Sorry about that. Can you hear me now?
+Yes, much better. You were on mute.
+>I do that every single time.
+We all do. Is that a dog barking?
+>Yeah, someone's at the door. Give me one second.
+No problem. Take your time.
+>Okay, I'm back. It was just a delivery.
+All right. So, did you finish the design?
+>Almost. I just need to change a few colors.
+Can you share your screen and show me?
+>Sure. Tell me when you can see it.
+I see it. Wow, that looks great!
+>Thanks! I worked on it all weekend.
+
+@Work|A mistake in the email|Jordan|You sent an email with the wrong date. Jordan notices it.
+*by mistake=do nhầm lẫn; double check=kiểm tra lại; it happens=chuyện thường mà
+Hey, did you send the invitation this morning?
+>Yes, I sent it to everyone. Why?
+It says the event is on Tuesday. Isn't it Thursday?
+>Oh no! I wrote the wrong day by mistake.
+Don't panic. It happens to everyone.
+>What should I do? A hundred people got that email.
+Just send another one and say sorry.
+>You're right. I'll write it right now.
+Want me to double check it before you send it?
+>Yes, please. I don't trust myself today.
+Put the correct date in the subject line too.
+>Good idea. That way nobody will miss it.
+
+@Work|Asking for a raise|Manager|You have worked hard this year. You talk to your manager about your salary.
+*taken on=đã nhận thêm (việc); a raise=tăng lương; think it over=suy nghĩ thêm
+Have a seat. You wanted to talk to me?
+>Yes. I'd like to talk about my salary.
+Okay. What do you have in mind?
+>I've taken on a lot more work this year, and I'd like to ask for a raise.
+You have done a great job. I've noticed it.
+>Thank you. I also trained two new people in March.
+That's true. They both speak very highly of you.
+>I'm glad to hear that. I really enjoy working here.
+I can't promise anything today. I need to talk to the director.
+>I understand. When do you think you'll know?
+Give me a week to think it over.
+>That's fine. Thank you for listening.
+
+@Travel|Checking in at the hotel|Receptionist|You arrive at your hotel after a long flight.
+*check in=nhận phòng; it's under=đặt dưới tên; one more thing=còn một việc nữa
+Good evening. Welcome! How can I help you?
+>Hi. I'd like to check in, please.
+Of course. What name is it under?
+>It's under Jason. I booked it online.
+Here it is. You're staying with us for three nights, right?
+>That's right. Is breakfast included?
+Yes, it's from six to ten, on the second floor.
+>Great. Is there a room with a nice view?
+Let me see. I can move you to the ninth floor.
+>That would be wonderful. Thank you!
+My pleasure. Here's your key. The elevator is on your left.
+>Thanks. One more thing. Is there a gym in the hotel?
+
+@Travel|Asking for directions|Stranger|You are lost in a new city. You stop someone on the street.
+*on foot=đi bộ; go straight=đi thẳng; you can't miss it=không lạc được đâu
+Hi, are you okay? You look a little lost.
+>I am! How do I get to the art museum?
+Oh, it's not far. Go straight for two blocks.
+>Okay, two blocks. And then?
+Then turn left at the big church.
+>Is it on the same street as the church?
+Yes, right across from it. You can't miss it.
+>How long does it take on foot?
+About ten minutes. But it closes at five today.
+>Oh no, it's already four! I should hurry.
+You can also take the number six bus.
+>I think I'll walk. Thanks so much for your help!
+
+@Travel|At the airport|Airline agent|You are checking in for your flight at the airport.
+*aisle seat=ghế cạnh lối đi; carry on=hành lý xách tay; on time=đúng giờ
+Good morning. Can I see your passport, please?
+>Sure. Here you go.
+Thank you. Are you checking any bags today?
+>Just this one. The small bag is my carry on.
+Okay, please put it on the scale.
+>I hope it's not too heavy. I bought a lot of gifts.
+You're fine. It's just under the limit.
+>Oh, that's a relief!
+Would you like a window seat or an aisle seat?
+>An aisle seat, please. I like to stretch my legs.
+All set. Your gate is twelve, and boarding starts at nine.
+>Is the flight on time?
+Yes, it is. Have a great trip!
+>Thank you. Have a nice day!
+
+@Travel|A table for two|Waiter|You are having dinner at a restaurant with a friend.
+*ready to order=sẵn sàng gọi món; allergic to=dị ứng với; on the side=để riêng bên cạnh
+Hi, folks. Are you ready to order?
+>Almost. What do you recommend?
+The grilled fish is very popular. It comes with rice and vegetables.
+>That sounds delicious. Is it spicy?
+Not at all. We can put the sauce on the side.
+>Perfect. I'll have that, please.
+And for your friend?
+>She'll have the chicken salad. She's allergic to nuts, though.
+No problem. I'll tell the kitchen. Anything to drink?
+>Just water for both of us, please.
+Great. Would you like to see the dessert menu later?
+>Yes, please. We always have room for dessert!
+
+@Travel|A missed train|Ticket agent|You missed your train by one minute. You go to the ticket counter.
+*just missed=vừa lỡ mất; the next one=chuyến kế tiếp; change trains=đổi tàu
+Hi there. How can I help?
+>I just missed my train to Boston. When is the next one?
+The next one leaves at four fifteen.
+>That's two hours from now! Is there anything earlier?
+There's one in twenty minutes, but you have to change trains.
+>That's fine. How long do I have to wait?
+About ten minutes. It's an easy change.
+>Great. Can I use the same ticket?
+Yes, you can. I'll just stamp it for you.
+>Thank you. Which platform is it?
+Platform seven, down the stairs. You should go now.
+>Okay, I'm running. Thanks again!
+
+@Travel|Renting a car|Rental agent|You want to rent a car for a weekend trip.
+*a reservation=đặt chỗ trước; insurance=bảo hiểm; fill it up=đổ đầy xăng
+Hello! Do you have a reservation?
+>No, I don't. Do you have any small cars left?
+We have two. How long do you need it?
+>Just for the weekend. I'll bring it back on Sunday night.
+Okay. Have you driven in this country before?
+>Yes, a few times. I have an international license.
+Perfect. Would you like to add insurance?
+>Yes, please. I'd rather be safe than sorry.
+Good idea. Please fill it up before you return it.
+>No problem. Is there a gas station near here?
+Yes, there's one on the corner. Here are your keys.
+>Thanks! Does it have a phone charger?
+
+@Travel|Lost luggage|Airport staff|You landed, but your suitcase did not arrive.
+*didn't show up=không xuất hiện; what does it look like=nó trông thế nào; fill out=điền vào
+Hi. You look upset. What happened?
+>My suitcase didn't show up. I waited for an hour.
+I'm so sorry. Which flight were you on?
+>The one from Tokyo. It landed at noon.
+Okay. What does it look like?
+>It's a big red suitcase with a yellow ribbon.
+That's helpful. Please fill out this form.
+>Sure. Do you think you'll find it?
+Usually, yes. Most bags come on the next flight.
+>I hope so. All my clothes are in there.
+We'll bring it to your hotel. Where are you staying?
+>At the Park Hotel, near the river.
+Got it. We'll call you as soon as we have it.
+>Thank you. I really appreciate your help.
+
+@Travel|A taxi ride|Driver|You take a taxi from the airport to your hotel.
+*heading to=đang đi tới; stuck in traffic=kẹt xe; keep the change=khỏi thối lại
+Hi. Where are you heading to?
+>The Grand Hotel, please. It's near the main square.
+Sure. Is this your first time here?
+>Yes, it is. I've wanted to visit for years.
+You'll love it. Are you here for work or for fun?
+>A little of both. I have one meeting, and then I'm free.
+Nice. Sorry, we're a bit stuck in traffic.
+>That's okay. I'm not in a hurry.
+You should try the night market while you're here.
+>I'd love to. What's the best thing to eat there?
+Get the grilled corn. Trust me. Okay, here we are.
+>Thanks for the tips. Please keep the change.
+
+@Travel|Buying a souvenir|Shopkeeper|You are looking for a gift at a local market.
+*just looking=chỉ xem thôi; made by hand=làm thủ công; a good price=giá tốt
+Hello, my friend! Are you looking for something?
+>I'm just looking. These bags are beautiful.
+Thank you! They're all made by hand.
+>Wow. How long does it take to make one?
+About three days. My mother makes them.
+>She's very talented. How much is the green one?
+That one is forty dollars.
+>Hmm, that's a little more than I wanted to spend.
+How about thirty five? That's a good price.
+>If I buy two, can you do sixty?
+You're good at this! Okay, two for sixty.
+>Great! One is for me, and one is for my mom.
+
+@Travel|The hotel room problem|Front desk|The air conditioner in your room is broken. You call the front desk.
+*isn't working=không hoạt động; send someone up=cho người lên; switch rooms=đổi phòng
+Front desk. How can I help you?
+>Hi. The air conditioner in my room isn't working.
+I'm sorry about that. Which room are you in?
+>I'm in room five twelve. It's really hot in here.
+Is it making any noise?
+>Yes, a strange one. And it's blowing warm air.
+I see. I can send someone up in ten minutes.
+>Thank you. What if they can't fix it?
+Then we can switch rooms for you, no extra charge.
+>That would be great. Could I also get some more towels?
+Of course. How many would you like?
+>Two, please. Thanks for being so quick.
+
+@Travel|Planning a trip|Chris|You and Chris want to take a trip together next month.
+*I can't wait=mình nóng lòng quá; too crowded=quá đông; book the tickets=đặt vé
+So, where should we go next month?
+>How about the mountains? I need some fresh air.
+I was thinking of the beach, actually.
+>The beach is too crowded in the summer.
+That's true. But isn't it cold up in the mountains?
+>Only at night. We can sit by the fire.
+Okay, that sounds nice. How would we get there?
+>We could take the night bus and save some money.
+I can never sleep on a bus. Can we fly?
+>Let me check. Oh, the flights are pretty cheap right now.
+Then let's book the tickets before they go up.
+>I'm doing it now. I can't wait!
+
+@Travel|Can you take our photo?|Tourist|You are at a famous bridge. Another tourist talks to you.
+*would you mind=bạn có phiền không; just in case=phòng khi cần; one more=thêm một tấm
+Excuse me. Would you mind taking our photo?
+>Not at all. Do you want the bridge in it?
+Yes, please! Just press the big button.
+>Okay, move a little to the left. Ready?
+Ready!
+>One, two, three. Let me take one more, just in case.
+Thank you so much! Do you want one too?
+>Sure, that would be nice. I'm traveling alone.
+Really? That's so brave. How long are you here?
+>Just four days. I wish I could stay longer.
+You have to come back at night. The lights are amazing.
+>Good to know. I'll come back after dinner.
+
+@Social|What are you watching?|Alex|You and Alex talk about TV shows during a break.
+*I'm hooked=mình nghiện luôn; no spoilers=đừng tiết lộ nội dung; stay up=thức khuya
+You look tired. Did you stay up late again?
+>Yeah, I started a new show last night.
+Oh, which one?
+>It's about a detective in a small town. I'm hooked.
+I think I've seen it. Is it the one with the lake?
+>Yes! But no spoilers, please. I'm only on episode four.
+My lips are sealed. But get ready for episode six.
+>Now I want to go home and watch it!
+Do you usually watch with someone?
+>No, my roommate hates scary shows. He only likes cooking shows.
+We should watch it together sometime.
+>I'd like that. I'll bring the popcorn.
+
+@Social|Weekend plans|Jamie|It is Friday afternoon. You and Jamie talk about the weekend.
+*any plans=có kế hoạch gì không; sleep in=ngủ nướng; sounds like fun=nghe vui đấy
+Finally, it's Friday! Any plans for the weekend?
+>Nothing big. I just want to sleep in tomorrow.
+You deserve it. It's been a long week.
+>It really has. What about you?
+I'm going hiking with some friends on Sunday.
+>That sounds like fun. Where are you going?
+There's a trail near the lake. Do you want to join us?
+>Maybe. Is it a hard hike?
+Not really. It takes about three hours, with lots of breaks.
+>Okay, I'm in. What should I bring?
+Just water, snacks, and good shoes.
+>Great. I'll see you on Sunday, then.
+
+@Social|Meeting someone new|Robin|You are at a friend's party. You meet Robin for the first time.
+*nice to meet you=rất vui được gặp bạn; how do you know=sao bạn quen; what do you do=bạn làm nghề gì
+Hi, I don't think we've met. I'm Robin.
+>Hi, Robin. I'm Jason. Nice to meet you.
+You too. So, how do you know Emma?
+>We went to college together. What about you?
+She's my neighbor. She invited the whole building!
+>That sounds like Emma. She loves big parties.
+She really does. So, what do you do?
+>I work for a software company. How about you?
+I'm a nurse. I just finished a long shift, actually.
+>Wow, you must be tired. Can I get you a drink?
+That would be amazing. Thank you.
+>No problem. I'll be right back.
+
+@Social|Talking about the weather|Neighbor|You meet your neighbor in the elevator on a rainy morning.
+*pouring=mưa như trút; bring an umbrella=mang ô; an extra one=một cái dư
+Good morning! Did you see the rain outside?
+>I did. It's been pouring since last night.
+I know. I almost stayed in bed today.
+>Me too. I didn't want to leave my warm blanket.
+Did you bring an umbrella?
+>Yes, but it's broken. The wind destroyed it yesterday.
+Oh no. I have an extra one in my car. Do you want it?
+>Are you sure? That's so kind of you.
+Of course. Just give it back whenever you can.
+>Thank you. I hope it stops by the weekend.
+They say it'll be sunny on Saturday.
+>Great. I need some sunshine!
+
+@Social|An old friend|Chris|You run into Chris, a friend from school, at the supermarket.
+*long time no see=lâu quá không gặp; haven't changed=không thay đổi; get together=gặp nhau
+Oh my gosh, is that you?
+>Chris! Wow, long time no see!
+It's been, what, five years?
+>At least! You haven't changed at all.
+Thanks, but I have a lot more gray hair now. How have you been?
+>Really good. I got married two years ago.
+Congratulations! Do you have any kids?
+>We have a little girl. She's almost one.
+That's wonderful. Do you still play guitar?
+>Only at home. My daughter is my biggest fan.
+Ha! We should get together soon.
+>Definitely. Let me give you my number.
+
+@Social|A new hobby|Taylor|Taylor sees paint on your hands and asks about it.
+*just for fun=chỉ cho vui; getting better at=đang giỏi hơn về; no way=không thể nào
+What's that on your hands? Is it paint?
+>Yeah, I started taking a painting class.
+No way! Since when?
+>Last month. I go every Wednesday night.
+That's so cool. Is it hard?
+>It was at first, but I'm getting better at it.
+What are you painting now?
+>I'm trying to paint my cat. It looks like a potato.
+I'm sure it's not that bad!
+>Trust me, it is. But I'm doing it just for fun.
+That's the best reason. Could a beginner like me join?
+>Of course! Come with me next week.
+
+@Social|How do you like the food?|Emma|You are having dinner at Emma's house for the first time.
+*help yourself=cứ tự nhiên; so good=ngon quá; getting full=gần no rồi
+Dinner is ready! Please, help yourself.
+>Wow, this looks amazing. Did you make everything?
+I did. Well, my mom helped with the soup.
+>It smells so good. What's in it?
+Chicken, ginger, and a secret ingredient.
+>Come on, you can tell me!
+Never! It's a family recipe. How is the fish?
+>It's delicious. I could eat this every day.
+Then have some more. There's plenty.
+>Just a little. I'm getting full.
+I hope you saved some room. I made apple pie.
+>Apple pie? Okay, now I have to stay longer.
+
+@Social|Good news|Sam|You have big news, and you want to share it with your friend Sam.
+*guess what=đoán xem; congratulations=chúc mừng; dinner is on me=bữa tối mình mời
+Hey, you look happy. What's going on?
+>Guess what! I got the job!
+No way! The one at the design company?
+>Yes! They called me this morning.
+Congratulations! I knew you could do it.
+>Thank you. I almost didn't apply for it.
+I'm glad you did. When do you start?
+>In two weeks. I still have to tell my boss.
+Are you nervous about that?
+>A little. She's been really good to me.
+She'll understand. We have to celebrate tonight!
+>Yes! Dinner is on me.
+
+@Social|Sports talk|Jordan|You and Jordan talk about last night's soccer game.
+*the second half=hiệp hai; the last minute=phút cuối; root for=cổ vũ cho
+Did you catch the game last night?
+>Only the second half. I got home late.
+Then you saw the best part!
+>I couldn't believe that goal in the last minute.
+Me neither. I jumped up and spilled my drink.
+>Ha! Which team do you usually root for?
+The Blues, ever since I was a kid. You?
+>I just like watching good games. I used to play in school.
+Really? What position did you play?
+>I was the goalkeeper. I wasn't very good, though.
+We play every Tuesday night, and we need a goalkeeper.
+>Are you serious? I haven't played in ten years!
+
+@Social|Giving advice|Casey|Your friend Casey is having a hard time and wants to talk.
+*what's going on=có chuyện gì vậy; in person=gặp trực tiếp; I'm here for you=có mình đây
+Hey, can I talk to you about something?
+>Of course. What's going on?
+I had a fight with my sister. We haven't talked in a week.
+>I'm sorry. What was it about?
+It was something small. I forgot her birthday.
+>Oh, I see. Did you say sorry?
+I tried, but she didn't answer my call.
+>Maybe you should go and see her in person.
+What if she's still angry?
+>She might be. But she'll know you really care.
+You're right. I should bring her some flowers.
+>That's a good idea. And call me later, okay?
+I will. Thanks for listening.
+>Anytime. I'm here for you.
+
+@Social|Cats or dogs?|Pat|Pat wants to get a pet and asks for your opinion.
+*take care of=chăm sóc; a lot of work=tốn nhiều công; make up my mind=quyết định
+I'm thinking about getting a pet. Do you have one?
+>Yes, I have an old dog. His name is Lucky.
+Aw! Is he a lot of work?
+>A little. I have to walk him twice a day.
+Even when it rains?
+>Even when it rains! He loves getting wet.
+Maybe a cat would be easier for me.
+>Probably. Cats can take care of themselves.
+But dogs are always so happy to see you.
+>That's true. It's the best part of my day.
+Now I can't make up my mind!
+>Come and meet Lucky this weekend. That might help.
+
+@Social|Saying goodbye|Morgan|Your friend Morgan is moving to another city. It is the last day.
+*I'll miss you=mình sẽ nhớ bạn; good luck=chúc may mắn; stay in touch=giữ liên lạc
+Well, I guess this is it.
+>I can't believe you're leaving tomorrow.
+Me neither. Everything is already in boxes.
+>Are you excited about the new city?
+Excited and scared. I don't know anyone there.
+>You'll make friends fast. You always do.
+I hope so. Who's going to have coffee with me every morning?
+>We can still do that on video.
+Promise?
+>I promise. And I'm coming to visit in the spring.
+You'd better! I'll miss you.
+>I'll miss you too. Good luck, and stay in touch!
