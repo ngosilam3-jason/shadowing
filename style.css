@@ -212,3 +212,4 @@ h2{margin:0}
 .account{display:flex;flex-direction:column;gap:6px}.account b{font-size:17px}.account .mail{overflow-wrap:anywhere}.account span{color:#9a9ca8;font-size:14px}.account .status.ok{color:var(--green)}.account .status.error{color:#fbbf24}
 .acc-btns{display:flex;gap:8px;margin-top:8px}.acc-btns .btn-s{min-height:44px;padding:9px 16px;font-size:15px}.signin{min-height:48px;margin-top:8px;background:#fff;color:#1f1f1f;font-size:16px}
 .micarea .finish{margin-top:20px}.bigmic[data-state=resume]{background:#7f1d3a;color:#fff}
+.trow{display:flex;gap:10px}.trow>*{flex:1;min-width:0}

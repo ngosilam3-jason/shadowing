@@ -122,6 +122,8 @@ export async function startTalk(root, ctx) {
       state.textContent = { prompt: 'Listen…', starting: 'Get ready…', listening: 'Speak now', hearing: 'Listening…', resume: 'Still listening…', finishing: 'Finishing…' }[s] || '';
       tip.textContent = ['prompt', 'starting', 'finishing'].includes(s) ? '' : 'Pauses are fine. Tap the button when you finish.';
     };
+    /** Bỏ câu trả lời vừa nói, quay về màn hình chuẩn bị để nói lại từ đầu. */
+    const retry = btn('ghost2', 'Try again', () => { text = ''; edit.value = ''; edit.hidden = true; box.hidden = true; msg.textContent = ''; dbg('TALK try again'); ready(); });
     /** Đọc câu hỏi rồi dừng, để người dùng nghĩ và tự bấm thu âm. */
     async function read() {
       msg.textContent = ''; box.hidden = true; actions.hidden = true; micArea.hidden = false; finish.hidden = true;
@@ -153,7 +155,7 @@ export async function startTalk(root, ctx) {
       if (text) {
         box.hidden = false; edit.hidden = false; edit.value = text; label.textContent = 'Your answer. Tap to fix words Safari got wrong.';
         go.disabled = false;
-        actions.replaceChildren(h('div', { class: 'addq' }, 'Anything to add?'), more, go);
+        actions.replaceChildren(h('div', { class: 'addq' }, 'Anything to add?'), h('div', { class: 'trow' }, retry, more), go);
       } else { box.hidden = true; ready(); }
     }
     show(h('div', { class: 'qnum' }, `Question ${n + 1} of ${DAILY_TALKS}`), h('h1', { class: 'q' }, q.q), vi, box, msg, h('div', { class: 'bottom' }, micArea, actions));
