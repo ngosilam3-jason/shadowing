@@ -2,7 +2,16 @@
 import { blank, merge, stable } from './merge.js';
 const KEY = 'pronounce.v1';
 let data = blank();
-try { data = { ...blank(), ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) { /* dữ liệu hỏng → bắt đầu lại */ }
+/** Ngày theo giờ trên máy, dạng 2026-12-05 (xếp theo chữ cái cũng là theo thời gian). */
+const iso = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+/** Bổ sung các ngày có luyện suy ra được từ dữ liệu cũ (trước khi app ghi riêng danh sách ngày). */
+function withDays(d) {
+  const pad = s => s.split('-').map(x => x.padStart(2, '0')).join('-');
+  const old = [...d.history.map(x => iso(new Date(x.t))), ...Object.values(d.dlg.done).map(x => iso(new Date(x.t))),
+    ...[[d.day.d, d.day.n], [d.talk.d, d.talk.n], [d.dlg.d, d.dlg.ids.length]].filter(([day, n]) => day && n).map(([day]) => pad(day))];
+  return { ...d, days: [...new Set([...d.days, ...old])].sort() };
+}
+try { data = withDays({ ...blank(), ...JSON.parse(localStorage.getItem(KEY) || '{}') }); } catch (e) { /* dữ liệu hỏng → bắt đầu lại */ }
 let onSave = () => {};
 const write = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { /* bỏ qua */ } };
 const save = () => { data.t = Date.now(); write(); onSave(); };
@@ -15,6 +24,7 @@ export const DAILY_ROUNDS = 3;
 export const DAILY_TALKS = 2;
 /** Số hội thoại mỗi ngày. Luyện lại bài đã làm trong ngày thì không tính thêm. */
 export const DAILY_DIALOGUES = 2;
+const markDay = () => { const d = iso(); if (!data.days.includes(d)) data.days = [...data.days, d].sort(); };
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
 
 export const store = {
@@ -24,14 +34,23 @@ export const store = {
   absorb(remote) { return this.replace(merge(shared(), remote)); },
   replace(next) {
     if (stable(next) === stable(shared())) return false;
-    data = { ...blank(), ...next, talk: { ...blank().talk, ...next.talk, noAI: data.talk.noAI } };
+    data = withDays({ ...blank(), ...next, talk: { ...blank().talk, ...next.talk, noAI: data.talk.noAI } });
     write();
     return true;
+  },
+  /** Chuỗi ngày luyện liên tiếp. Hôm nay chưa luyện thì chuỗi tính tới hôm qua vẫn còn, tới hết ngày mới mất. */
+  streak() {
+    const has = new Set(data.days), d = new Date(), today = has.has(iso(d));
+    d.setHours(12, 0, 0, 0); // tránh lệch khi đổi giờ mùa hè
+    if (!today) d.setDate(d.getDate() - 1);
+    let n = 0;
+    for (; has.has(iso(d)); d.setDate(d.getDate() - 1)) n++;
+    return { n, today };
   },
   roundsToday: () => (data.day.d === today() ? data.day.n : 0),
   dayDone() { return this.roundsToday() >= DAILY_ROUNDS; },
   /** Chỉ gọi khi hoàn thành cả round; round bỏ dở không tính. */
-  finishRound() { data.day = { d: today(), n: this.roundsToday() + 1 }; save(); return data.day.n; },
+  finishRound() { data.day = { d: today(), n: this.roundsToday() + 1 }; markDay(); save(); return data.day.n; },
   talksToday: () => (data.talk.d === today() ? data.talk.n : 0),
   talkDone() { return this.talksToday() >= DAILY_TALKS; },
   talkItems: () => (data.talk.d === today() ? data.talk.items : []),
@@ -41,7 +60,7 @@ export const store = {
   aiSkipped: () => data.talk.noAI,
   finishTalk(item) {
     data.talk = { ...data.talk, d: today(), n: this.talksToday() + 1, items: [...this.talkItems(), item], cur: '' };
-    save();
+    markDay(); save();
   },
   dialoguesToday: () => (data.dlg.d === today() ? data.dlg.ids : []),
   dialoguesDone() { return this.dialoguesToday().length >= DAILY_DIALOGUES; },
@@ -49,7 +68,7 @@ export const store = {
   dialogueResult: id => data.dlg.done[id],
   finishDialogue(id, ok, n) {
     data.dlg = { done: { ...data.dlg.done, [id]: { t: Date.now(), ok, n } }, d: today(), ids: [...new Set([...this.dialoguesToday(), id])] };
-    save();
+    markDay(); save();
   },
   sounds: () => data.sounds,
   history: () => data.history,
@@ -83,5 +102,5 @@ export const store = {
     save();
     return i < 0;
   },
-  reset() { data = { ...blank(), resetAt: Date.now(), saved: data.saved, removed: data.removed, seen: data.seen, day: data.day, talk: data.talk, dlg: { ...data.dlg, done: {} } }; save(); } // giữ câu đã lưu và lịch sử chống lặp
+  reset() { data = { ...blank(), resetAt: Date.now(), saved: data.saved, removed: data.removed, seen: data.seen, day: data.day, talk: data.talk, dlg: { ...data.dlg, done: {} }, days: data.days }; save(); } // giữ câu đã lưu, lịch sử chống lặp và chuỗi ngày
 };

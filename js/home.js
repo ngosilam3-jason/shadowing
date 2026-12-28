@@ -67,6 +67,13 @@ function accountCard() {
   return box;
 }
 
+/** Ngọn lửa và số ngày luyện liên tiếp. Sáng khi hôm nay đã luyện, xám khi chưa. */
+function streakBadge() {
+  const { n, today } = store.streak(), days = `${n} day${n === 1 ? '' : 's'}`;
+  const note = today ? `${days} in a row. Come back tomorrow to keep it going.` : n ? `${days} in a row. Finish one activity today to keep it.` : 'Finish one activity today to start your streak.';
+  return h('button', { class: 'streak' + (today ? ' on' : ''), type: 'button', 'aria-label': `Streak: ${note}`, onclick: () => toast(note) }, icon('flame'), h('b', {}, String(n)));
+}
+
 /** Thẻ luyện trong ngày: tiêu đề, chấm tiến độ, nút bắt đầu. */
 const card = (cls, title, sub, n, max, action, extra, over) => h('div', { class: 'card act ' + cls },
   h('div', { class: 'act-top' },
@@ -143,7 +150,7 @@ const TABS = { sounds: ['Sounds', 'wave', soundsTab], talk: ['Quick Talk', 'mic'
 export function renderHome(root, ctx, opts = {}) {
   const tab = TABS[ctx.tab] ? ctx.tab : 'sounds', [name, , body] = TABS[tab];
   root.replaceChildren(h('div', { class: 'home', dataset: { tab } },
-    h('div', { class: 'headrow' }, h('h1', {}, name, h('span', { class: 'ver' }, VERSION)),
+    h('div', { class: 'headrow' }, h('h1', {}, name, h('span', { class: 'ver' }, VERSION.split(' ')[0])), streakBadge(),
       h('button', { class: 'gear', type: 'button', 'aria-label': 'Settings', onclick: () => ctx.go('settings') }, icon('sliders'))),
     body(ctx),
     h('nav', { class: 'tabbar', 'aria-label': 'Main' }, h('div', {}, Object.entries(TABS).map(([id, [label, ic]]) =>

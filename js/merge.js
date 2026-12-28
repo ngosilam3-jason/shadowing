@@ -1,5 +1,5 @@
 // Gộp tiến độ của hai máy. Kết quả không phụ thuộc thứ tự gộp, gộp lại nhiều lần vẫn như cũ.
-export const blank = () => ({ t: 0, resetAt: 0, sounds: {}, history: [], saved: [], removed: {}, rounds: 0, seen: {}, day: { d: '', n: 0 }, talk: { d: '', n: 0, items: [], cur: '', noAI: false }, dlg: { done: {}, d: '', ids: [] } });
+export const blank = () => ({ t: 0, resetAt: 0, sounds: {}, history: [], saved: [], removed: {}, rounds: 0, seen: {}, day: { d: '', n: 0 }, talk: { d: '', n: 0, items: [], cur: '', noAI: false }, dlg: { done: {}, d: '', ids: [] }, days: [] });
 
 /** JSON với khoá đã sắp xếp, để so sánh hai bản. */
 export const stable = v => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map(y => [y, x[y]])) : x));
@@ -46,6 +46,7 @@ export function merge(x, y) {
   } else { const m = (ta > tb ? a : b).talk; out.talk = { ...out.talk, d: m.d, items: m.items, n: m.n }; }
   const [ca, cb] = [a, b].map(v => (out.talk.items.some(i => i.q === v.talk.cur) ? '' : v.talk.cur)); // câu đã trả lời thì bỏ
   out.talk.cur = a.t !== b.t ? cb : !ca || !cb ? '' : ca > cb ? ca : cb;
+  out.days = [...new Set([...a.days, ...b.days])].sort().slice(-800); // các ngày có luyện, dùng để tính chuỗi ngày
   // Hội thoại: lần luyện mới nhất của mỗi bài; danh sách bài trong ngày thì gộp nếu cùng ngày
   for (const id of keys(a.dlg.done, b.dlg.done)) {
     const p = a.dlg.done[id], q = b.dlg.done[id];

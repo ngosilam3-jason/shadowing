@@ -18,6 +18,7 @@ const ICONS = {
   speaker: '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>',
   play: '<polygon points="7 4 20 12 7 20 7 4" fill="currentColor"/>',
   pause: '<path d="M8 5v14M16 5v14"/>',
+  flame: '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
   sliders: '<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/>',
   chat: '<path d="M14 4H5a2 2 0 0 0-2 2v10l4-3h7a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><path d="M19 9a2 2 0 0 1 2 2v9l-4-3h-5a2 2 0 0 1-2-1"/>',
   next: '<path d="M9 5l7 7-7 7"/>',

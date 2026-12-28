@@ -264,3 +264,9 @@ h2{margin:0}
 .btn .ico{width:20px;height:20px;vertical-align:-4px;margin-right:8px}
 .again{background:#1f1b33;margin-bottom:14px}.again small{font-size:14px;color:#c4b5fd}.dintro .card:not(.facts){padding:8px 16px}
 .rline{display:flex;align-items:center;gap:12px;min-height:48px;padding:9px 0;border-bottom:1px solid var(--line)}.rline:last-child{border-bottom:0}.rline span:first-child{flex:1;min-width:0}.again .hearbtn{color:#c4b5fd}
+
+/* ---------- Chuỗi ngày ---------- */
+.headrow{gap:8px}.headrow h1{margin-right:auto}
+.streak{height:44px;min-width:44px;padding:0 6px;flex:none;display:flex;align-items:center;justify-content:center;gap:4px;color:#9a9ca8}.streak b{font-size:15px;font-variant-numeric:tabular-nums}
+.streak .ico{width:24px;height:24px}.streak.on{color:#fdba74}.streak.on .ico{color:#f97316}.streak.on svg{fill:#f97316}
+body:has(.tabbar) .toast,body:has(.tabbar) #toast{bottom:calc(84px + env(safe-area-inset-bottom));width:max-content;max-width:min(340px,calc(100vw - 36px))}
