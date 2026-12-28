@@ -248,7 +248,7 @@ export async function startTalk(root, ctx) {
   }
 }
 
-/* ---------- xong 3 câu ---------- */
+/* ---------- xong các câu trong ngày ---------- */
 export function renderTalkDone(root, ctx) {
   const items = store.talkItems(), tips = [...new Set(items.map(x => x.tip).filter(Boolean))].slice(0, 2);
   root.replaceChildren(h('div', { class: 'round talk' }, h('div', { class: 'talkscreen' },

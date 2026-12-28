@@ -12,7 +12,7 @@ const shared = () => ({ ...data, talk: { ...data.talk, noAI: false } });
 /** Số round tối đa mỗi ngày (ngày tính theo giờ trên máy). */
 export const DAILY_ROUNDS = 3;
 /** Số câu hỏi Quick Talk mỗi ngày. */
-export const DAILY_TALKS = 3;
+export const DAILY_TALKS = 2;
 /** Số hội thoại mỗi ngày. Luyện lại bài đã làm trong ngày thì không tính thêm. */
 export const DAILY_DIALOGUES = 2;
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
